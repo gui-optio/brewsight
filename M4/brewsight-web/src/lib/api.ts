@@ -48,7 +48,7 @@ export function montarUrl(caminho: string, parametros: Record<string, string | n
   return `${BASE}${caminho}${texto ? `?${texto}` : ""}`;
 }
 
-type Resultado<T> = { url: string; dados?: T; erro?: string };
+type Resultado<T> = { url: string; dados?: T; erro?: string; status?: number };
 
 // busca a url sempre que ela muda. Mantém os dados anteriores na tela enquanto
 // a nova resposta não chega, para os gráficos não piscarem ao trocar o filtro.
@@ -59,11 +59,13 @@ export function useApi<T>(url: string) {
     const controle = new AbortController();
 
     fetch(url, { signal: controle.signal })
-      .then((resposta) => {
-        if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status}`);
-        return resposta.json() as Promise<T>;
+      .then(async (resposta) => {
+        if (!resposta.ok) {
+          setResultado({ url, erro: `A API respondeu ${resposta.status}`, status: resposta.status });
+          return;
+        }
+        setResultado({ url, dados: (await resposta.json()) as T });
       })
-      .then((dados) => setResultado({ url, dados }))
       .catch((erro: Error) => {
         if (erro.name === "AbortError") return;
         setResultado({ url, erro: erro.message });
@@ -75,6 +77,7 @@ export function useApi<T>(url: string) {
   return {
     dados: resultado?.dados,
     erro: resultado?.url === url ? resultado.erro : undefined,
+    status: resultado?.url === url ? resultado.status : undefined,
     carregando: resultado?.url !== url,
   };
 }

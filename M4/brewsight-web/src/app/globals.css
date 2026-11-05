@@ -37,6 +37,11 @@
   --font-sans: var(--font-geist-sans);
 }
 
+.desvio {
+  background: color-mix(in srgb, var(--status-atencao) 24%, transparent);
+  font-weight: 600;
+}
+
 body {
   background: var(--fundo);
   color: var(--texto);

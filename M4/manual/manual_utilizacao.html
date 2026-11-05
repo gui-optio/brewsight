@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BrewSight · Manual de utilização</title>
+<style>
+  @page { size: A4; margin: 20mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1c1c1a; margin: 0; }
+  .capa { height: 245mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+  .capa h1 { font-size: 34pt; margin: 0; letter-spacing: -0.5pt; }
+  .capa h1 span { color: #a15c00; }
+  .capa .sub { font-size: 16pt; margin: 6pt 0 40pt; color: #52514e; }
+  .capa p { margin: 2pt 0; color: #52514e; }
+  h2 { font-size: 15pt; margin: 20pt 0 6pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 3pt; break-after: avoid; }
+  p, li { margin: 4pt 0; }
+  ol, ul { padding-left: 16pt; margin: 4pt 0; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #d9d8d2; border-radius: 4px; display: block; }
+  figcaption { font-size: 9pt; color: #52514e; margin-top: 3pt; }
+  table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid #d9d8d2; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { font-weight: 600; }
+  .quebra { break-before: page; }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <h1>Brew<span>Sight</span></h1>
+  <p class="sub">Manual de utilização da interface</p>
+  <p>Equipe CodeBrew: Enzo Schmitt Lima, Felipe Pereira Novais e Guilherme Melo Freitas</p>
+  <p>Projeto Integrador · 2º semestre de ADS · UniSENAI São Caetano do Sul</p>
+  <p>Versão 1.0 · novembro de 2026</p>
+</section>
+
+<h2>1. O que é o BrewSight</h2>
+<p>O BrewSight reúne em uma tela os registros de qualidade da produção de cerveja pilsen da Cervejaria Steinbach. Com ele você acompanha quantas leituras foram aprovadas, encontra as que saíram do limite e exporta os dados para análise.</p>
+<p>Cada <strong>leitura</strong> é um registro do processo em um momento: etapa, turno, situação e medições como temperatura, pressão e oxigênio. Os dados disponíveis vão de 01/02/2026 a 16/05/2026.</p>
+
+<h2>2. Como navegar</h2>
+<p>Abra o endereço do BrewSight no navegador. O menu no alto da tela leva às duas áreas do sistema:</p>
+<ul>
+  <li><strong>Dashboard:</strong> o resumo da produção em indicadores e gráficos.</li>
+  <li><strong>Leituras:</strong> a lista completa dos registros.</li>
+</ul>
+<p>A interface se adapta a computador, tablet e celular. Em telas pequenas, deslize a tabela de leituras para o lado para ver todas as colunas.</p>
+
+<h2>3. Dashboard</h2>
+<figure>
+  <img src="img/dashboard.png" alt="Tela do Dashboard com quatro indicadores e dois gráficos">
+  <figcaption>Figura 1. Dashboard sem filtros.</figcaption>
+</figure>
+<table>
+  <tr><th>Indicador</th><th>O que mostra</th></tr>
+  <tr><td>Leituras</td><td>Total de registros no período e na etapa escolhidos.</td></tr>
+  <tr><td>Aprovadas</td><td>Percentual de leituras com status Aprovado.</td></tr>
+  <tr><td>Reprovadas</td><td>Quantidade de leituras com status Reprovado.</td></tr>
+  <tr><td>Com alarme</td><td>Quantidade de leituras com ao menos um alarme, e o percentual sobre o total.</td></tr>
+</table>
+<p>O gráfico <strong>Leituras por status</strong> compara as quantidades de cada situação. O gráfico <strong>Temperatura média por etapa</strong> mostra a média em °C na ordem do processo. Passe o mouse sobre uma barra para ver o valor.</p>
+
+<h2>4. Filtrar os dados</h2>
+<p>Os filtros ficam no alto do Dashboard e da tela de Leituras, e a tela atualiza assim que um deles muda.</p>
+<ol>
+  <li>Em <strong>Etapa</strong>, escolha Brassagem, Fermentação, Maturação, Envase ou Todas.</li>
+  <li>Em <strong>De</strong> e <strong>Até</strong>, informe o período. Você pode preencher só uma das datas.</li>
+  <li>Para voltar a ver tudo, clique em <strong>Limpar</strong>.</li>
+</ol>
+<figure>
+  <img src="img/filtros.png" alt="Dashboard filtrado pela etapa Envase em março de 2026">
+  <figcaption>Figura 2. Indicadores de Envase em março de 2026.</figcaption>
+</figure>
+<p>Cada tela guarda seus próprios filtros. Se nenhum registro combinar com a escolha, o sistema avisa: amplie o período ou limpe os filtros.</p>
+
+<h2>5. Leituras</h2>
+<figure>
+  <img src="img/leituras.png" alt="Tabela de leituras com um valor destacado fora do limite">
+  <figcaption>Figura 3. Lista de leituras com um valor fora do limite em destaque.</figcaption>
+</figure>
+<p>A lista mostra 20 registros por página, do mais recente ao mais antigo. Use <strong>Anterior</strong> e <strong>Próxima</strong>, no fim da tabela, para mudar de página.</p>
+
+<h3>Status</h3>
+<table>
+  <tr><th>Status</th><th>Significado</th></tr>
+  <tr><td>✓ Aprovado</td><td>Leitura aceita.</td></tr>
+  <tr><td>! Observação</td><td>Leitura em acompanhamento.</td></tr>
+  <tr><td>✕ Reprovado</td><td>Leitura rejeitada.</td></tr>
+</table>
+
+<h3>Valores fora do limite</h3>
+<p>Um valor fora do limite aparece com fundo destacado e o sinal <strong>!</strong>, e a coluna Alarmes explica o motivo. Os limites são:</p>
+<table>
+  <tr><th>Medição</th><th>Gera alarme quando</th></tr>
+  <tr><td>Temperatura</td><td>Sai da faixa da etapa: Brassagem 60 a 72 °C, Fermentação 8 a 15 °C, Maturação 0 a 6 °C, Envase 0 a 8 °C.</td></tr>
+  <tr><td>Oxigênio</td><td>Fica acima de 1,25 ppm.</td></tr>
+  <tr><td>Conformidade</td><td>Fica abaixo de 90%.</td></tr>
+</table>
+
+<h3>Encontrar uma leitura pelo código</h3>
+<p>Em <strong>Buscar por código</strong>, digite o número da leitura e clique em <strong>Abrir</strong>. Se o código não existir, o sistema avisa.</p>
+
+<h3>Exportar os dados</h3>
+<p>Clique em <strong>Exportar CSV</strong> para baixar o arquivo <code>leituras-brewsight.csv</code>. Ele traz todos os registros dos filtros aplicados, não só a página visível, e abre em colunas no Excel.</p>
+
+<h2 class="quebra">6. Detalhe da leitura</h2>
+<p>Na lista, clique no número da coluna <strong>ID</strong>. A tela mostra a situação da leitura, os alarmes e todas as medições, com destaque para o que saiu do limite.</p>
+<figure>
+  <img src="img/detalhe.png" alt="Detalhe da leitura 14, reprovada, com oxigênio destacado">
+  <figcaption>Figura 4. Leitura 14: reprovada, com oxigênio acima do limite.</figcaption>
+</figure>
+<p>Para retornar, clique em <strong>Voltar para leituras</strong>.</p>
+
+<h2>7. Problemas comuns</h2>
+<table>
+  <tr><th>Mensagem</th><th>O que fazer</th></tr>
+  <tr><td>Não foi possível carregar…</td><td>O sistema não conseguiu falar com o servidor. Atualize a página e, se continuar, avise o suporte.</td></tr>
+  <tr><td>Nenhuma leitura encontrada</td><td>Amplie o período ou clique em Limpar.</td></tr>
+  <tr><td>A leitura não existe</td><td>Confira o código digitado.</td></tr>
+  <tr><td>Exportação não concluída</td><td>Tente de novo em instantes.</td></tr>
+</table>
+
+<h2>8. O que esta versão ainda não tem</h2>
+<ul>
+  <li>Login e perfis de acesso.</li>
+  <li>Filtros por planta, linha e equipamento.</li>
+  <li>OEE, paradas, consumo de utilidades, comparativo de plantas e consulta por lote.</li>
+</ul>
+<p>Os dados atuais são leituras de qualidade do processo, que não identificam planta, equipamento ou lote. Esses recursos dependem de novas fontes de dados e de novos serviços na API.</p>
+
+</body>
+</html>

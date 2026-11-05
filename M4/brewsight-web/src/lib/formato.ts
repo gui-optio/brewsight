@@ -25,6 +25,21 @@ export const ICONE_STATUS: Record<string, string> = {
   Reprovado: "✕",
 };
 
+// a API descreve o desvio em texto; o começo da mensagem diz qual medição saiu do limite
+const INICIO_DO_ALARME = {
+  temperaturaC: "Temperatura",
+  oxigenioPpm: "Oxigênio",
+  conformidadePct: "Conformidade",
+};
+
+export type CampoComLimite = keyof typeof INICIO_DO_ALARME;
+
+export const temDesvio = (alarmes: string[], campo: CampoComLimite) =>
+  alarmes.some((alarme) => alarme.startsWith(INICIO_DO_ALARME[campo]));
+
+// a API usa ponto decimal nas mensagens: "1.25 ppm" -> "1,25 ppm"
+export const textoAlarme = (alarme: string) => alarme.replace(/(\d)\.(\d)/g, "$1,$2");
+
 export const numero = (valor: number, casas = 0) =>
   valor.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 

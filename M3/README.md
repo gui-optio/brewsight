@@ -89,6 +89,7 @@ Endpoints para testar no navegador:
 - http://localhost:8080/api/leituras?etapa=Envase&inicio=2026-03-01&fim=2026-03-31
 - http://localhost:8080/api/leituras/14
 - http://localhost:8080/api/indicadores
+- http://localhost:8080/swagger-ui/index.html (documentação da API)
 
 ## 5. Depois da entrega
 

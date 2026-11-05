@@ -20,4 +20,4 @@ Para usar outra API: `API_LOCAL=http://endereco:8080 npm run dev`.
 NEXT_PUBLIC_API_URL=http://ENDERECO_DA_EC2:8080 npm run build
 ```
 
-O resultado fica em `out/`. A API precisa liberar CORS para o endereço do site no S3.
+O resultado fica em `out/`. Na API, inclua o endereço do site na variável `CORS_ORIGENS`.

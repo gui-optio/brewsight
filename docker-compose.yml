@@ -1,0 +1,48 @@
+# Ambiente local completo: banco, carga do dataset e API.
+# Como rodar: docker compose up --build
+# A senha abaixo só existe neste banco local, que não fica exposto fora do Docker.
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-brewsight}
+    volumes:
+      - dados:/var/lib/mysql
+      - ./M2/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  carga:
+    image: python:3.13-slim
+    working_dir: /app
+    command: sh -c "pip install -q --root-user-action=ignore pymysql && python carga_dataset.py"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-brewsight}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./M2:/app:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./M3/brewsight-api
+    ports:
+      - "${API_PORTA:-8080}:8080"
+    environment:
+      DB_URL: jdbc:mysql://db:3306/brewsight
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-brewsight}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
+    depends_on:
+      carga:
+        condition: service_completed_successfully
+
+volumes:
+  dados:

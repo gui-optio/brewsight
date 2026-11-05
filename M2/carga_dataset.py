@@ -15,6 +15,13 @@ conexao = pymysql.connect(host=os.getenv("DB_HOST", "127.0.0.1"), port=3306,
                           password=os.getenv("DB_PASSWORD", ""), database="brewsight")
 cursor = conexao.cursor()
 
+# rodar de novo não duplica nem quebra: o docker compose executa a carga a cada subida
+cursor.execute("SELECT COUNT(*) FROM leitura")
+if cursor.fetchone()[0] > 0:
+    print("Banco já carregado, nada a fazer")
+    conexao.close()
+    raise SystemExit
+
 # pega o id de cada etapa, turno e status pelo nome, ex: {"Brassagem": 1, ...}
 cursor.execute("SELECT nome, id_etapa FROM etapa_producao")
 etapas = dict(cursor.fetchall())

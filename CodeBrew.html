@@ -1,0 +1,557 @@
+<title>Documento de Visão BrewSight</title>
+<style>
+  :root{ color-scheme: light; }
+  *{box-sizing:border-box}
+  body{background:#ffffff; color:#000000;
+       font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.55;
+       -webkit-font-smoothing:antialiased}
+  .page{max-width:860px; margin:0 auto; padding:0 28px 80px; background:#ffffff}
+
+  .runhead{border-bottom:1px solid #999; padding:18px 0 10px; font-size:12px; color:#444; line-height:1.6}
+
+  .cover{text-align:center; padding:56px 0 44px; border-bottom:1px solid #999}
+  h1{font-size:26px; font-weight:bold; margin:0 0 6px; letter-spacing:.01em}
+  .cover .p2{font-size:20px; font-weight:bold; margin:0 0 4px}
+  .cover .p3{font-size:15px; margin:0}
+  .cover .place{margin:44px 0 0; font-size:14px; line-height:1.7}
+
+  table.fields{border-collapse:collapse; margin:36px auto 0; width:100%; max-width:560px; text-align:left}
+  table.fields th{width:170px; border:1px solid #999; padding:7px 10px; font-size:13px; font-weight:bold; background:#f0f0f0; vertical-align:top}
+  table.fields td{border:1px solid #999; padding:7px 10px; font-size:13px; vertical-align:top}
+
+  h2{font-size:17px; font-weight:bold; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid #999}
+  h3{font-size:14px; font-weight:bold; margin:20px 0 7px}
+  p{margin:0 0 11px}
+  ul,ol{margin:0 0 11px; padding-left:22px}
+  li{margin-bottom:5px}
+  section:first-of-type h2{margin-top:30px}
+
+  .tw{overflow-x:auto; margin:12px 0 16px}
+  table.d{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px}
+  table.d th{border:1px solid #999; background:#f0f0f0; padding:7px 9px; text-align:left; font-weight:bold; vertical-align:top}
+  table.d td{border:1px solid #999; padding:7px 9px; vertical-align:top; line-height:1.45}
+  table.d td.n{white-space:nowrap}
+
+  ol.toc{padding-left:22px}
+  ol.toc li{margin-bottom:3px}
+  a{color:#000}
+
+  figure{margin:14px 0 16px}
+  figure .svgbox{overflow-x:auto}
+  svg{display:block; margin:0 auto; max-width:100%; height:auto; color:#000}
+  figcaption{margin-top:8px; font-size:12px; color:#444; text-align:center}
+  .dg-box{fill:#ffffff; stroke:#000; stroke-width:1}
+  .dg-t{font-family:Arial,Helvetica,sans-serif; font-size:12.5px; font-weight:bold; fill:#000}
+  .dg-s{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#333}
+  .dg-l{font-family:Arial,Helvetica,sans-serif; font-size:10px; fill:#333}
+  .dg-cloud{fill:none; stroke:#000; stroke-width:1; stroke-dasharray:5 4}
+  .dg-cloud-t{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#000}
+  .dg-arrow{stroke:#000; stroke-width:1.1; fill:none}
+
+  footer{border-top:1px solid #999; margin-top:34px; padding-top:14px; font-size:12px; color:#444; line-height:1.6}
+
+  @page{ size:A4; margin:18mm 15mm; }
+  @media print{
+    body{font-size:10.5pt; line-height:1.45}
+    .page{max-width:none; padding:0}
+    .runhead{border-bottom:1px solid #999}
+    .cover{page-break-after:always; border-bottom:none; padding:70px 0 0}
+    .cover .place{margin-top:60px}
+    h2{font-size:13pt; page-break-after:avoid}
+    h3{font-size:11pt; page-break-after:avoid}
+    h2, h3{page-break-inside:avoid}
+    p, li{orphans:3; widows:3}
+    .tw{overflow:visible}
+    table.d{min-width:0; font-size:9pt; page-break-inside:auto}
+    table.d th, table.d td{padding:4px 6px}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    figure{page-break-inside:avoid}
+    svg{max-height:180mm}
+    a{text-decoration:none}
+    footer{page-break-inside:avoid}
+  }
+</style>
+
+<div class="page">
+
+  <p class="runhead">Projeto Integrador | Factory Insight<br>Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas<br>UniSENAI SP</p>
+
+  <header class="cover">
+    <h1>DOCUMENTO DE VISÃO DO PROJETO</h1>
+    <p class="p2">Factory Insight</p>
+    <p class="p3">Etapa 1 &ndash; Concepção e Planejamento do Projeto</p>
+
+    <table class="fields">
+      <tr><th>Equipe</th><td>CodeBrew</td></tr>
+      <tr><th>Integrantes</th><td>Guilherme Melo<br>Enzo Schmitt<br>Felipe Novais</td></tr>
+      <tr><th>Turma</th><td>Turma A</td></tr>
+      <tr><th>Professor(a)</th><td>Prof. Dr. Bruno Luis Soares de Lima</td></tr>
+      <tr><th>Versão</th><td>1.1</td></tr>
+      <tr><th>Data de entrega</th><td>30/08/2026</td></tr>
+    </table>
+
+    <p class="place">São Caetano do Sul &ndash; SP<br>2026</p>
+  </header>
+
+  <section>
+    <h2>Controle do Documento</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Versão</th><th>Data</th><th>Responsável</th><th>Descrição da alteração</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1.0</td><td class="n">28/08/2026</td><td class="n">Guilherme Melo</td><td>Versão inicial do documento.</td></tr>
+          <tr><td class="n">1.1</td><td class="n">18/09/2026</td><td class="n">Equipe CodeBrew</td><td>Registro da entrega da Etapa 2 (M2): o dicionário de dados, o modelo conceitual e o Diagrama Entidade-Relacionamento passam a constar do documento complementar indicado nos Apêndices. O escopo, os requisitos e o planejamento permanecem inalterados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sumário</h2>
+    <ol class="toc">
+      <li><a href="#intro">Introdução</a></li>
+      <li><a href="#s1">Apresentação da Empresa</a></li>
+      <li><a href="#s2">Problema de Negócio</a></li>
+      <li><a href="#s3">Objetivos da Solução</a></li>
+      <li><a href="#s4">Stakeholders</a></li>
+      <li><a href="#s5">Personas</a></li>
+      <li><a href="#s6">Requisitos Funcionais</a></li>
+      <li><a href="#s7">Requisitos Não Funcionais</a></li>
+      <li><a href="#s8">Arquitetura Conceitual</a></li>
+      <li><a href="#s9">Planejamento Inicial</a></li>
+      <li><a href="#s10">Backlog Inicial</a></li>
+      <li><a href="#s11">Premissas, Restrições e Riscos Iniciais</a></li>
+      <li><a href="#s12">Critérios de Validação da Etapa</a></li>
+      <li><a href="#ref">Referências</a></li>
+      <li><a href="#apx">Apêndices e Anexos</a></li>
+    </ol>
+  </section>
+
+  <section id="intro">
+    <h2>Introdução</h2>
+    <p>Este documento apresenta a visão inicial do projeto Factory Insight e consolida o entendimento da equipe sobre o problema de negócio, os usuários, os requisitos, a arquitetura conceitual, o planejamento e o backlog inicial da solução.</p>
+    <p>Será utilizado como referência de escopo ao longo do semestre, servindo de base para as entregas das demais unidades curriculares e sendo revisado a cada alteração aprovada pela equipe. O cenário industrial adotado é uma indústria cervejeira, e a plataforma recebeu o nome de BrewSight.</p>
+    <p>A modelagem de dados da solução &mdash; dataset tratado, dicionário de dados, modelo conceitual e Diagrama Entidade-Relacionamento &mdash; é objeto da Etapa 2 (M2) e está detalhada no documento <em>Preparação dos Dados e Modelagem do Banco de Dados</em>, referenciado nos Apêndices e Anexos deste documento.</p>
+  </section>
+
+  <section id="s1">
+    <h2>1. Apresentação da Empresa</h2>
+
+    <h3>1.1 Caracterização da organização</h3>
+    <p>A Cervejaria Steinbach S.A. é uma indústria brasileira de bebidas fundada em 1962, em São Caetano do Sul (SP). Possui três plantas industriais, cerca de 1.200 colaboradores e capacidade instalada de 4,2 milhões de hectolitros por ano. O portfólio reúne 14 produtos, entre pilsen, lager, IPA, weiss e linha sem álcool, distribuídos nos estados de SP, PR, SC e RS.</p>
+
+    <h3>1.2 Segmento de atuação</h3>
+    <p>Manufatura de bebidas &ndash; indústria cervejeira. O processo é híbrido: etapas contínuas (moagem, brassagem, filtração e envase) e etapas em batelada (fermentação e maturação), com lotes que permanecem em tanque de 7 a 30 dias conforme o estilo.</p>
+    <p>É um setor intensivo em controle de processo: temperatura, densidade (°Plato), pH e tempo de fermentação determinam a conformidade do produto final, e desvios não detectados a tempo comprometem lotes inteiros.</p>
+
+    <h3>1.3 Contexto do negócio</h3>
+    <p>As três plantas são automatizadas. Os processos são controlados por CLPs e supervisionados por SCADA; apontamentos de produção e paradas são registrados em MES; ordens de produção e custos residem no ERP. Juntos, esses sistemas geram milhares de registros por dia.</p>
+    <p>Não existe, porém, integração entre eles. Cada sistema mantém sua própria base, com nomenclatura e periodicidade distintas, e nenhum oferece visão consolidada das três unidades.</p>
+
+    <h3>1.4 Unidades fabris</h3>
+    <ul>
+      <li><strong>Planta I &ndash; São Caetano do Sul/SP (matriz).</strong> Alto volume e baixo mix. Produz pilsen e lager. Brassagem, fermentação, maturação, filtração e envase em lata e garrafa retornável. 2,0 mi hl/ano.</li>
+      <li><strong>Planta II &ndash; Jundiaí/SP.</strong> Baixo volume e alto mix. Produz especialidades, com trocas frequentes de receita. Brassagem, fermentação, maturação e envase em garrafa e barril. 0,9 mi hl/ano.</li>
+      <li><strong>Planta III &ndash; Ponta Grossa/PR.</strong> Maior parque de envase e única unidade com malteria própria. Abastece a região Sul e fornece malte às demais plantas. 1,3 mi hl/ano.</li>
+    </ul>
+  </section>
+
+  <section id="s2">
+    <h2>2. Problema de Negócio</h2>
+
+    <h3>2.1 Situação atual</h3>
+    <p>Ao final de cada turno, o supervisor exporta os dados do SCADA e do MES e os registra em uma planilha local. As planilhas são enviadas a um analista, que as consolida manualmente e distribui um relatório em PDF à diretoria e às gerências.</p>
+    <p>O relatório consolidado fica pronto, em média, dois dias após o fechamento do período. Não há painel para consulta sob demanda, e cada planta utiliza uma planilha própria, com critérios próprios.</p>
+
+    <h3>2.2 Principais dificuldades</h3>
+    <ul>
+      <li>Ausência de fonte única: dados dispersos entre SCADA, MES, ERP e planilhas.</li>
+      <li>Cálculo não padronizado do OEE, o que impede a comparação entre as plantas.</li>
+      <li>Dados brutos com registros ausentes, duplicados e fora de faixa, sem tratamento sistemático.</li>
+      <li>Consolidação manual, demorada e não auditável.</li>
+      <li>Defasagem de dois dias entre o fato e a informação.</li>
+      <li>Rastreabilidade de lote exige consulta a vários sistemas.</li>
+    </ul>
+
+    <h3>2.3 Impactos para a organização</h3>
+    <ul>
+      <li>Decisões tomadas com dados defasados ou com base em percepção.</li>
+      <li>Desvios de fermentação identificados tarde, elevando o risco de perda de lote.</li>
+      <li>Manutenção reativa, por falta de análise consolidada das causas de parada.</li>
+      <li>Consumo de energia e água apurado apenas no fechamento mensal.</li>
+      <li>Tempo de analistas e supervisores gasto em consolidação, e não em análise.</li>
+    </ul>
+
+    <h3>2.4 Justificativa da solução</h3>
+    <p>O problema não é falta de dados, mas ausência de uma camada que os organize e apresente. O BrewSight consolida as informações em um banco único, padroniza o cálculo dos indicadores e os disponibiliza em uma interface web com filtros por período, planta, linha e equipamento.</p>
+    <p>A arquitetura em nuvem permite o acesso das três plantas sem infraestrutura local e suporta a inclusão de novas unidades.</p>
+  </section>
+
+  <section id="s3">
+    <h2>3. Objetivos da Solução</h2>
+
+    <h3>3.1 Objetivo geral</h3>
+    <p>Desenvolver e implantar em nuvem uma plataforma web de monitoramento e análise de indicadores industriais que consolide os dados das três plantas da Cervejaria Steinbach em uma fonte única e os apresente por meio de dashboards, consultas e relatórios.</p>
+
+    <h3>3.2 Objetivos específicos</h3>
+    <ul>
+      <li>Tratar e padronizar o conjunto de dados industriais.</li>
+      <li>Documentar as variáveis de processo em um dicionário de dados.</li>
+      <li>Modelar e implantar o banco de dados relacional no Amazon RDS.</li>
+      <li>Desenvolver a API REST em Java com Spring Boot, estruturada em camadas.</li>
+      <li>Desenvolver a interface web responsiva integrada à API.</li>
+      <li>Padronizar o cálculo dos indicadores em uma definição única.</li>
+      <li>Permitir a comparação de desempenho entre as três plantas.</li>
+      <li>Controlar o acesso por autenticação e perfis de usuário.</li>
+      <li>Implantar a solução na AWS (EC2, RDS e S3).</li>
+      <li>Automatizar o build e o deploy por pipeline de CI/CD.</li>
+    </ul>
+
+    <h3>3.3 Benefícios esperados</h3>
+    <ul>
+      <li>Indicadores disponíveis no momento da consulta, e não dois dias depois.</li>
+      <li>Comparação confiável entre as plantas, por critério de cálculo único.</li>
+      <li>Consulta ao histórico de um lote em segundos, sem depender do analista.</li>
+      <li>Identificação de paradas recorrentes a partir de dados, e não de memória.</li>
+      <li>Redução do esforço manual de consolidação.</li>
+      <li>Rastreabilidade auditável para exigências de certificação.</li>
+    </ul>
+  </section>
+
+  <section id="s4">
+    <h2>4. Stakeholders</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Stakeholder</th><th>Papel/Responsabilidade</th><th>Necessidades/Interesses</th><th>Influência no Projeto</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Diretor Industrial</td><td>Patrocinador. Responde pelo desempenho das três plantas.</td><td>Visão consolidada e comparação entre plantas.</td><td class="n">Alta</td></tr>
+          <tr><td class="n">Gerente de Produção</td><td>Responde pelo cumprimento do plano de produção da planta.</td><td>Acompanhamento diário de volume, OEE e paradas.</td><td class="n">Alta</td></tr>
+          <tr><td class="n">Supervisor de Turno</td><td>Conduz a operação e registra apontamentos e paradas.</td><td>Dados do turno sem consolidação manual.</td><td class="n">Média</td></tr>
+          <tr><td class="n">Mestre-cervejeiro</td><td>Garante a conformidade físico-química dos lotes.</td><td>Histórico de variáveis por lote e alerta de desvio.</td><td class="n">Alta</td></tr>
+          <tr><td class="n">Operador</td><td>Opera os equipamentos e origina os apontamentos.</td><td>Retorno sobre o desempenho da própria linha.</td><td class="n">Baixa</td></tr>
+          <tr><td class="n">Analista de Dados</td><td>Prepara e valida os dados; hoje consolida os relatórios.</td><td>Dados centralizados e confiáveis.</td><td class="n">Alta</td></tr>
+          <tr><td class="n">Equipe de Manutenção</td><td>Planeja e executa as intervenções nos equipamentos.</td><td>Ranking de paradas por causa e equipamento.</td><td class="n">Média</td></tr>
+          <tr><td class="n">Equipe de TI</td><td>Responde pela infraestrutura, acessos e segurança.</td><td>Aderência às políticas de segurança.</td><td class="n">Média</td></tr>
+          <tr><td class="n">Equipe CodeBrew</td><td>Desenvolvimento e implantação da solução.</td><td>Requisitos claros e escopo compatível com o prazo.</td><td class="n">Alta</td></tr>
+          <tr><td class="n">Corpo docente</td><td>Avalia as entregas dos checkpoints.</td><td>Aderência à proposta e integração entre disciplinas.</td><td class="n">Alta</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2>5. Personas</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Persona</th><th>Perfil</th><th>Responsabilidades</th><th>Necessidades</th><th>Objetivos</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="n">Marina Okabe<br>44 anos<br>Diretora Industrial</td>
+            <td>Engenheira de produção. Divide a semana entre as três plantas e consulta informação pelo celular.</td>
+            <td>Responder pelo resultado industrial do grupo e definir metas por planta.</td>
+            <td>Visão consolidada e indicadores comparáveis entre unidades.</td>
+            <td>Saber rapidamente como as plantas performaram e onde está o maior desvio.</td>
+          </tr>
+          <tr>
+            <td class="n">Diego Faria<br>36 anos<br>Gerente de Produção</td>
+            <td>Conduz a reunião diária de produção com os supervisores da Planta I.</td>
+            <td>Cumprir o plano de produção e gerir OEE e paradas.</td>
+            <td>Acompanhamento por linha e equipamento, com filtros por período.</td>
+            <td>Chegar à reunião diária com o diagnóstico pronto.</td>
+          </tr>
+          <tr>
+            <td class="n">Helena Prado<br>29 anos<br>Mestre-cervejeira</td>
+            <td>Química especializada em tecnologia cervejeira. Acompanha as curvas de fermentação.</td>
+            <td>Aprovar ou reprovar lotes e ajustar parâmetros de processo.</td>
+            <td>Série histórica de temperatura, densidade e pH por lote.</td>
+            <td>Detectar o desvio enquanto o lote ainda é recuperável.</td>
+          </tr>
+          <tr>
+            <td class="n">Caio Bertolini<br>31 anos<br>Analista de Dados</td>
+            <td>Consolida hoje os relatórios das três plantas em planilhas.</td>
+            <td>Preparar e validar os dados e produzir os relatórios gerenciais.</td>
+            <td>Dados tratados e centralizados, com possibilidade de exportação.</td>
+            <td>Deixar de consolidar planilhas e passar a analisar tendências.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s6">
+    <h2>6. Requisitos Funcionais</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>ID</th><th>Requisito Funcional</th><th>Descrição</th><th>Prioridade</th><th>Critério de Aceite</th></tr></thead>
+        <tbody>
+          <tr><td class="n">RF-01</td><td>Autenticar usuário</td><td>Acesso à plataforma por e-mail e senha.</td><td class="n">Alta</td><td>Credencial válida concede acesso; inválida exibe erro.</td></tr>
+          <tr><td class="n">RF-02</td><td>Controlar acesso por perfil</td><td>Perfis Gestor, Operacional e Administrador, com funcionalidades distintas.</td><td class="n">Alta</td><td>Usuário sem permissão não acessa a funcionalidade restrita.</td></tr>
+          <tr><td class="n">RF-03</td><td>Exibir dashboard</td><td>Tela inicial com volume produzido, OEE, tempo de parada, lotes aprovados e consumo de utilidades.</td><td class="n">Alta</td><td>Dashboard carrega com dados do banco e reflete o período selecionado.</td></tr>
+          <tr><td class="n">RF-04</td><td>Filtrar dados</td><td>Filtros combináveis por período, planta, linha e equipamento.</td><td class="n">Alta</td><td>A aplicação do filtro atualiza todos os indicadores da tela.</td></tr>
+          <tr><td class="n">RF-05</td><td>Consultar lotes</td><td>Listagem de lotes com identificação, receita, planta, tanque, datas e situação.</td><td class="n">Alta</td><td>Lista exibida com paginação e ordenação por data.</td></tr>
+          <tr><td class="n">RF-06</td><td>Detalhar lote</td><td>Histórico das variáveis medidas no lote: temperatura, densidade, pH e volume.</td><td class="n">Alta</td><td>Tela de detalhe apresenta a série do lote em gráfico e tabela.</td></tr>
+          <tr><td class="n">RF-07</td><td>Calcular OEE</td><td>Cálculo e exibição do OEE e dos componentes disponibilidade, performance e qualidade.</td><td class="n">Alta</td><td>Valores conferem com o cálculo manual sobre a mesma amostra.</td></tr>
+          <tr><td class="n">RF-08</td><td>Consultar paradas</td><td>Listagem de paradas com data, duração, equipamento, tipo e causa.</td><td class="n">Alta</td><td>Lista filtrável por período e planta.</td></tr>
+          <tr><td class="n">RF-09</td><td>Ranquear causas de parada</td><td>Causas ordenadas por tempo total de impacto, em gráfico de Pareto.</td><td class="n">Média</td><td>Gráfico exibe as causas em ordem decrescente.</td></tr>
+          <tr><td class="n">RF-10</td><td>Exibir indicadores de qualidade</td><td>Taxa de lotes aprovados, reprovados e em análise, e percentual de perda.</td><td class="n">Média</td><td>Indicadores refletem os lotes do período filtrado.</td></tr>
+          <tr><td class="n">RF-11</td><td>Exibir consumo de utilidades</td><td>Consumo de energia (kWh/hl) e água (hl/hl) por planta e período.</td><td class="n">Média</td><td>Valores exibidos por planta, com evolução temporal.</td></tr>
+          <tr><td class="n">RF-12</td><td>Comparar plantas</td><td>Indicadores das três unidades lado a lado, no mesmo período.</td><td class="n">Média</td><td>Tela comparativa apresenta as três plantas simultaneamente.</td></tr>
+          <tr><td class="n">RF-13</td><td>Manter cadastros</td><td>CRUD de plantas, linhas, equipamentos e receitas.</td><td class="n">Alta</td><td>As quatro operações funcionam e persistem no banco.</td></tr>
+          <tr><td class="n">RF-14</td><td>Sinalizar desvio</td><td>Destaque visual para medições fora dos limites da variável.</td><td class="n">Média</td><td>Medição fora de faixa é exibida com destaque na tabela e no gráfico.</td></tr>
+          <tr><td class="n">RF-15</td><td>Pesquisar registros</td><td>Busca de lotes e equipamentos por código ou descrição.</td><td class="n">Média</td><td>A busca retorna os registros correspondentes ao termo.</td></tr>
+          <tr><td class="n">RF-16</td><td>Exportar relatório</td><td>Exportação dos dados consultados, respeitando os filtros aplicados.</td><td class="n">Baixa</td><td>Arquivo gerado contém os registros exibidos em tela.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s7">
+    <h2>7. Requisitos Não Funcionais</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>ID</th><th>Categoria</th><th>Requisito</th><th>Métrica/Critério</th></tr></thead>
+        <tbody>
+          <tr><td class="n">RNF-01</td><td class="n">Desempenho</td><td>As consultas da API devem responder em tempo adequado ao uso interativo.</td><td>95% das requisições em até 2 s.</td></tr>
+          <tr><td class="n">RNF-02</td><td class="n">Desempenho</td><td>O dashboard deve carregar rapidamente após o login.</td><td>Carregamento completo em até 4 s.</td></tr>
+          <tr><td class="n">RNF-03</td><td class="n">Disponibilidade</td><td>A plataforma deve estar disponível no horário de operação industrial.</td><td>99% entre 6h e 22h, de segunda a sábado.</td></tr>
+          <tr><td class="n">RNF-04</td><td class="n">Segurança</td><td>As senhas não podem ser armazenadas em texto legível.</td><td>Armazenamento por hash BCrypt.</td></tr>
+          <tr><td class="n">RNF-05</td><td class="n">Segurança</td><td>As rotas protegidas da API devem exigir autenticação.</td><td>Requisição sem token válido retorna HTTP 401.</td></tr>
+          <tr><td class="n">RNF-06</td><td class="n">Segurança</td><td>O banco de dados não pode ser acessível pela internet pública.</td><td>RDS sem acesso público; Security Group liberando apenas a EC2.</td></tr>
+          <tr><td class="n">RNF-07</td><td class="n">Responsividade</td><td>A interface deve se adaptar a diferentes tamanhos de tela.</td><td>Uso sem rolagem horizontal de 360 px a 1920 px.</td></tr>
+          <tr><td class="n">RNF-08</td><td class="n">Usabilidade</td><td>Os indicadores devem ser alcançáveis com poucos passos.</td><td>Qualquer indicador em até 3 cliques a partir do login.</td></tr>
+          <tr><td class="n">RNF-09</td><td class="n">Escalabilidade</td><td>O modelo de dados deve suportar novas unidades.</td><td>Inclusão de plantas e equipamentos por cadastro, sem alterar o esquema.</td></tr>
+          <tr><td class="n">RNF-10</td><td class="n">Manutenibilidade</td><td>O backend deve ser organizado em camadas.</td><td>Separação entre controller, service, repository e model, com Swagger.</td></tr>
+          <tr><td class="n">RNF-11</td><td class="n">Confiabilidade</td><td>Os dados devem ser recuperáveis em caso de falha.</td><td>Snapshot diário do RDS, com retenção de 7 dias.</td></tr>
+          <tr><td class="n">RNF-12</td><td class="n">Portabilidade</td><td>O ambiente do backend deve ser reproduzível.</td><td>Aplicação em contêiner Docker, executável local e na EC2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s8">
+    <h2>8. Arquitetura Conceitual</h2>
+    <figure>
+      <div class="svgbox">
+      <svg viewBox="0 0 600 660" role="img" aria-label="Fluxo do dado: fontes de dados, preparação, banco de dados no Amazon RDS, backend na Amazon EC2, frontend no Amazon S3 e usuário final.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#000"></path>
+          </marker>
+        </defs>
+
+        <rect class="dg-box" x="170" y="14" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="38" text-anchor="middle">Fontes de dados</text>
+        <text class="dg-s" x="300" y="56" text-anchor="middle">SCADA, MES e ERP &ndash; dataset industrial (.csv)</text>
+
+        <line class="dg-arrow" x1="300" y1="72" x2="300" y2="110" marker-end="url(#ar)"></line>
+        <text class="dg-l" x="310" y="95">extração</text>
+
+        <rect class="dg-box" x="170" y="116" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="140" text-anchor="middle">Preparação dos dados</text>
+        <text class="dg-s" x="300" y="158" text-anchor="middle">limpeza, transformação e indicadores</text>
+
+        <line class="dg-arrow" x1="300" y1="174" x2="300" y2="242" marker-end="url(#ar)"></line>
+        <text class="dg-l" x="310" y="211">carga</text>
+
+        <rect class="dg-cloud" x="40" y="208" width="520" height="330"></rect>
+        <text class="dg-cloud-t" x="54" y="228">Computação em Nuvem &ndash; AWS</text>
+
+        <rect class="dg-box" x="170" y="248" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="272" text-anchor="middle">Banco de Dados</text>
+        <text class="dg-s" x="300" y="290" text-anchor="middle">Amazon RDS &ndash; banco relacional</text>
+
+        <line class="dg-arrow" x1="300" y1="306" x2="300" y2="344" marker-end="url(#ar)"></line>
+        <text class="dg-l" x="310" y="329">consultas SQL</text>
+
+        <rect class="dg-box" x="170" y="350" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="374" text-anchor="middle">Backend</text>
+        <text class="dg-s" x="300" y="392" text-anchor="middle">Amazon EC2 &ndash; Java, Spring Boot, API REST</text>
+
+        <line class="dg-arrow" x1="300" y1="408" x2="300" y2="446" marker-end="url(#ar)"></line>
+        <text class="dg-l" x="310" y="431">HTTPS / JSON</text>
+
+        <rect class="dg-box" x="170" y="452" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="476" text-anchor="middle">Frontend</text>
+        <text class="dg-s" x="300" y="494" text-anchor="middle">Amazon S3 &ndash; interface web responsiva</text>
+
+        <line class="dg-arrow" x1="300" y1="538" x2="300" y2="576" marker-end="url(#ar)"></line>
+        <text class="dg-l" x="310" y="561">navegador</text>
+
+        <rect class="dg-box" x="170" y="582" width="260" height="58"></rect>
+        <text class="dg-t" x="300" y="606" text-anchor="middle">Usuário Final</text>
+        <text class="dg-s" x="300" y="624" text-anchor="middle">diretoria, gerência, supervisão e qualidade</text>
+      </svg>
+      </div>
+      <figcaption>Figura 1 &ndash; Arquitetura conceitual da solução.</figcaption>
+    </figure>
+
+    <h3>8.1 Descrição dos componentes</h3>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Componente</th><th>Descrição</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Fontes de dados</td><td>Conjunto de dados industriais em formato .csv, representando os registros gerados pelos sistemas SCADA, MES e ERP das três plantas. Não há integração com sensores ou equipamentos físicos.</td></tr>
+          <tr><td class="n">Banco de Dados</td><td>Instância Amazon RDS com banco relacional, onde é armazenado o dataset tratado, organizado nas entidades do domínio: plantas, linhas, equipamentos, receitas, lotes, medições, paradas e usuários.</td></tr>
+          <tr><td class="n">Backend</td><td>Aplicação Java com Spring Boot hospedada em instância Amazon EC2, estruturada em camadas. Expõe a API REST responsável pelo acesso aos dados, pelo cálculo dos indicadores e pela autenticação.</td></tr>
+          <tr><td class="n">Frontend</td><td>Interface web responsiva em framework JavaScript, publicada como site estático em bucket Amazon S3. Consome a API REST e apresenta dashboards, gráficos, tabelas e filtros.</td></tr>
+          <tr><td class="n">Computação em Nuvem</td><td>Plataforma AWS, que hospeda os três componentes (EC2, RDS e S3) e provê a configuração de rede, os Security Groups e as regras de acesso.</td></tr>
+          <tr><td class="n">Usuário Final</td><td>Colaboradores da Cervejaria Steinbach que acessam a plataforma pelo navegador, com funcionalidades definidas pelo perfil.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s9">
+    <h2>9. Planejamento Inicial</h2>
+
+    <h3>9.1 Integrantes e papéis</h3>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Integrante</th><th>Papel</th><th>Responsabilidades</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Guilherme Melo</td><td class="n">Front-end e UX</td><td>Desenvolvimento da interface web, integração com a API, dashboards, gráficos e filtros, responsividade e manual de utilização.</td></tr>
+          <tr><td class="n">Enzo Schmitt</td><td class="n">Líder técnico &ndash; Back-end e Nuvem</td><td>Coordenação técnica, modelagem de classes, desenvolvimento da API REST em Spring Boot e provisionamento dos recursos AWS.</td></tr>
+          <tr><td class="n">Felipe Novais</td><td class="n">Dados e DevOps</td><td>Tratamento e validação do dataset, dicionário de dados, modelagem do banco e DER, repositório, Docker e pipeline de CI/CD.</td></tr>
+          <tr><td class="n">Equipe</td><td class="n">Compartilhado</td><td>Documentação, revisão das entregas, testes integrados e apresentações.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.2 Cronograma macro</h3>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Etapa/Entrega</th><th>Período</th><th>Responsável</th><th>Resultado esperado</th></tr></thead>
+        <tbody>
+          <tr><td class="n">M1 &ndash; Planejamento</td><td class="n">06/08 a 22/08</td><td class="n">Equipe</td><td>Equipe formada, cenário definido, arquitetura preliminar e repositório criado.</td></tr>
+          <tr><td class="n">M2 &ndash; Preparação dos dados</td><td class="n">25/08 a 26/09</td><td class="n">Felipe</td><td>Dataset tratado, dicionário de dados, análise exploratória e DER inicial. Checkpoint CP1 em 26/09.</td></tr>
+          <tr><td class="n">M3 &ndash; Base da aplicação</td><td class="n">15/09 a 03/10</td><td class="n">Enzo</td><td>Diagrama de classes, banco no RDS e primeiros endpoints funcionando. Checkpoint CP2 em 03/10.</td></tr>
+          <tr><td class="n">M4 &ndash; Interface</td><td class="n">06/10 a 17/10</td><td class="n">Guilherme</td><td>Frontend consumindo a API, com autenticação e navegação entre telas.</td></tr>
+          <tr><td class="n">M5 &ndash; Dashboards</td><td class="n">20/10 a 31/10</td><td class="n">Guilherme</td><td>Dashboard com indicadores, gráficos e filtros. Checkpoint CP3 em 31/10.</td></tr>
+          <tr><td class="n">M6 &ndash; Implantação em nuvem</td><td class="n">03/11 a 14/11</td><td class="n">Enzo</td><td>Backend na EC2, banco no RDS, frontend no S3 e solução acessível.</td></tr>
+          <tr><td class="n">M7 &ndash; DevOps e validação</td><td class="n">17/11 a 28/11</td><td class="n">Felipe</td><td>Pipeline de build e deploy, testes integrados e correções. Checkpoint CP4 em 28/11.</td></tr>
+          <tr><td class="n">M8 &ndash; Entrega final</td><td class="n">01/12 a 05/12</td><td class="n">Equipe</td><td>Documentação consolidada, manual do usuário, vídeo demonstrativo e apresentação final.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>9.3 Ferramenta de gerenciamento</h3>
+    <p>A equipe utilizará o <strong>Trello</strong>, em quadro Kanban com as listas Backlog, A fazer, Em andamento, Em revisão e Concluído. Cada item do backlog será cadastrado como um cartão, com responsável, prioridade e o marco correspondente. O responsável movimenta o próprio cartão, e a passagem para Concluído exige revisão de outro integrante.</p>
+
+    <h3>9.4 Estratégia de comunicação</h3>
+    <ul>
+      <li><strong>WhatsApp</strong> &ndash; comunicação diária, avisos e alinhamentos rápidos.</li>
+      <li><strong>Discord</strong> &ndash; reuniões remotas e resolução conjunta de problemas técnicos.</li>
+      <li><strong>Trello</strong> &ndash; registro das tarefas, responsáveis e situação de cada item.</li>
+      <li><strong>GitHub</strong> &ndash; versionamento do código e da documentação técnica.</li>
+      <li><strong>Reunião semanal</strong> às sextas-feiras, 20h30, com duração de 30 minutos, para revisão do quadro, tratamento de impedimentos e definição das tarefas da semana.</li>
+      <li><strong>Reunião de consolidação</strong> na véspera de cada checkpoint, para reunir os artefatos da entrega e revisar o material da apresentação.</li>
+    </ul>
+    <p>Decisões que alterem escopo, arquitetura ou cronograma são registradas no repositório e refletidas em nova versão deste documento.</p>
+  </section>
+
+  <section id="s10">
+    <h2>10. Backlog Inicial</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>ID</th><th>Item do Backlog</th><th>Descrição</th><th>Prioridade</th><th>Responsável</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="n">PB-01</td><td>Tratamento do dataset</td><td>Limpeza, valores ausentes e seleção de atributos.</td><td class="n">Alta</td><td class="n">Felipe</td><td class="n">Em andamento</td></tr>
+          <tr><td class="n">PB-02</td><td>Dicionário de dados</td><td>Significado, unidade e faixa de cada variável.</td><td class="n">Alta</td><td class="n">Felipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-03</td><td>Análise exploratória</td><td>Estatísticas descritivas e gráficos do dataset.</td><td class="n">Alta</td><td class="n">Felipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-04</td><td>Modelagem do banco</td><td>Modelo conceitual e DER.</td><td class="n">Alta</td><td class="n">Felipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-05</td><td>Modelagem de classes</td><td>Diagrama de classes UML.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-06</td><td>Estrutura do backend</td><td>Projeto Spring Boot em camadas, com conexão ao banco.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-07</td><td>Provisionamento do RDS</td><td>Criação da instância e carga do dataset tratado.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-08</td><td>Endpoints de cadastro</td><td>CRUD de plantas, linhas, equipamentos e receitas.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-09</td><td>Endpoints de consulta</td><td>Consulta de lotes, medições e paradas, com filtros.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-10</td><td>Cálculo de indicadores</td><td>Serviço de cálculo do OEE e componentes.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-11</td><td>Autenticação e perfis</td><td>Login, hash de senha e acesso por perfil.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-12</td><td>Documentação da API</td><td>Especificação em Swagger/OpenAPI.</td><td class="n">Média</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-13</td><td>Estrutura do frontend</td><td>Projeto base, rotas, layout e componentes.</td><td class="n">Alta</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-14</td><td>Tela de login</td><td>Autenticação e proteção de rotas.</td><td class="n">Alta</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-15</td><td>Telas de consulta</td><td>Listagem e detalhe de lotes, equipamentos e paradas.</td><td class="n">Alta</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-16</td><td>Dashboard principal</td><td>Indicadores consolidados e gráficos.</td><td class="n">Alta</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-17</td><td>Componente de filtros</td><td>Filtros por período, planta, linha e equipamento.</td><td class="n">Alta</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-18</td><td>Gráficos de análise</td><td>Pareto de paradas, qualidade e consumo de utilidades.</td><td class="n">Média</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-19</td><td>Tela comparativa</td><td>Indicadores das três plantas lado a lado.</td><td class="n">Média</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-20</td><td>Busca e exportação</td><td>Campo de pesquisa e exportação dos dados filtrados.</td><td class="n">Baixa</td><td class="n">Guilherme</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-21</td><td>Containerização</td><td>Dockerfile do backend e Docker Compose local.</td><td class="n">Média</td><td class="n">Felipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-22</td><td>Publicação na AWS</td><td>Deploy na EC2 e no S3 e configuração dos Security Groups.</td><td class="n">Alta</td><td class="n">Enzo</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-23</td><td>Pipeline de CI/CD</td><td>Automação de build e deploy com GitHub Actions.</td><td class="n">Média</td><td class="n">Felipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-24</td><td>Testes integrados</td><td>Validação do fluxo de ponta a ponta e correções.</td><td class="n">Alta</td><td class="n">Equipe</td><td class="n">A fazer</td></tr>
+          <tr><td class="n">PB-25</td><td>Documentação final</td><td>README técnico, manual do usuário e vídeo demonstrativo.</td><td class="n">Alta</td><td class="n">Equipe</td><td class="n">A fazer</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s11">
+    <h2>11. Premissas, Restrições e Riscos Iniciais</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Tipo</th><th>Descrição</th><th>Impacto</th><th>Ação/Mitigação</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Premissa</td><td>O dataset será disponibilizado pela disciplina de Ciência de Dados no prazo previsto.</td><td class="n">Alto</td><td>Iniciar a modelagem conceitual a partir do domínio, para mapear o dataset sobre uma estrutura já definida.</td></tr>
+          <tr><td class="n">Premissa</td><td>A equipe terá acesso à conta AWS durante todo o semestre.</td><td class="n">Alto</td><td>Confirmar as condições de acesso antes de M6 e manter o ambiente reproduzível em Docker.</td></tr>
+          <tr><td class="n">Premissa</td><td>O cenário cervejeiro está autorizado pelos professores.</td><td class="n">Alto</td><td>Obter confirmação antes do encerramento de M2.</td></tr>
+          <tr><td class="n">Restrição</td><td>A pilha tecnológica é definida pela proposta: Java, Spring Boot, framework JavaScript, AWS, Docker e GitHub.</td><td class="n">Médio</td><td>Não haverá substituição de tecnologia.</td></tr>
+          <tr><td class="n">Restrição</td><td>Não há integração com sensores ou equipamentos físicos.</td><td class="n">Baixo</td><td>A solução opera sobre o dataset histórico.</td></tr>
+          <tr><td class="n">Restrição</td><td>Equipe de três integrantes cobrindo seis unidades curriculares.</td><td class="n">Alto</td><td>Priorização estrita do backlog: itens de prioridade Baixa apenas após a estabilização dos de prioridade Alta.</td></tr>
+          <tr><td class="n">Restrição</td><td>Prazo fixo, encerrando em 05/12/2026.</td><td class="n">Alto</td><td>Escopo ajustado ao cronograma, com entrega verificável por marco.</td></tr>
+          <tr><td class="n">Risco</td><td>Sobreposição dos marcos M2 e M3, com CP1 e CP2 separados por sete dias.</td><td class="n">Alto</td><td>Congelar o modelo de dados até 20/09 e tratar alterações posteriores como mudança controlada.</td></tr>
+          <tr><td class="n">Risco</td><td>Curva de aprendizado de Spring Boot e da integração com a nuvem.</td><td class="n">Alto</td><td>Antecipar uma prova de conceito com um endpoint conectado ao banco ainda em M2.</td></tr>
+          <tr><td class="n">Risco</td><td>Dataset com qualidade ou volume insuficientes.</td><td class="n">Médio</td><td>Avaliar o dataset na primeira semana e, havendo lacunas, complementar com dados sintéticos documentados.</td></tr>
+          <tr><td class="n">Risco</td><td>Esgotamento dos créditos AWS antes do fim do projeto.</td><td class="n">Alto</td><td>Utilizar apenas instâncias do nível gratuito e desligar recursos fora dos testes.</td></tr>
+          <tr><td class="n">Risco</td><td>Falhas de integração entre o frontend no S3 e a API na EC2.</td><td class="n">Médio</td><td>Validar a integração ponta a ponta ainda em M4.</td></tr>
+          <tr><td class="n">Risco</td><td>Indisponibilidade temporária de um integrante.</td><td class="n">Alto</td><td>Documentar as decisões e manter revisão cruzada, evitando dependência de uma única pessoa.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s12">
+    <h2>12. Critérios de Validação da Etapa</h2>
+    <p>A equipe considerará o documento concluído quando os critérios abaixo forem verificados em revisão conjunta:</p>
+    <ul>
+      <li>Todas as seções exigidas pelo template estão preenchidas.</li>
+      <li>Cada dificuldade descrita na seção 2 possui requisito ou objetivo correspondente.</li>
+      <li>Todo requisito funcional de prioridade Alta possui item correspondente no backlog.</li>
+      <li>Cada requisito funcional possui critério de aceite e cada requisito não funcional possui métrica objetiva.</li>
+      <li>O escopo é executável por três integrantes dentro do cronograma definido.</li>
+      <li>O documento é compreensível por um leitor externo ao projeto.</li>
+      <li>Os três integrantes aprovam o escopo, os papéis e o planejamento.</li>
+      <li>O cenário industrial adotado foi validado pelo professor responsável.</li>
+    </ul>
+  </section>
+
+  <section id="ref">
+    <h2>Referências</h2>
+    <ul>
+      <li>UNISENAI SP. <em>Proposta Oficial &ndash; Projeto Integrador &ndash; 2º Semestre 2026.</em> São Caetano do Sul, 2026.</li>
+      <li>UNISENAI SP. <em>Factory Insight &ndash; Etapa 1: Concepção e Planejamento do Projeto.</em> São Caetano do Sul, 2026.</li>
+      <li>UNISENAI SP. <em>Template de Entrega &ndash; Documento de Visão do Projeto Factory Insight.</em> São Caetano do Sul, 2026.</li>
+    </ul>
+  </section>
+
+  <section id="apx">
+    <h2>Apêndices e Anexos</h2>
+    <p>O <strong>dicionário de dados</strong>, o <strong>modelo conceitual</strong> e o <strong>Diagrama Entidade-Relacionamento</strong>, antes previstos para revisões futuras, foram entregues na Etapa 2 (M2) e constam do documento complementar abaixo.</p>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Documento</th><th>Conteúdo</th><th>Etapa</th></tr></thead>
+        <tbody>
+          <tr><td><em>BrewSight &ndash; Preparação dos Dados e Modelagem do Banco de Dados</em><br><code>M2/M2_modelagem_dados.pdf</code></td><td>Dataset tratado, análise de aderência do conjunto de dados aos requisitos, modelo conceitual, Diagrama Entidade-Relacionamento com 21 tabelas e dicionário de dados completo, com a origem declarada de cada campo.</td><td class="n">M2 &ndash; CP1</td></tr>
+          <tr><td><code>M2/schema.sql</code></td><td>Script de criação do banco de dados (DDL), compatível com MySQL 8.0 ou superior.</td><td class="n">M2 &ndash; CP1</td></tr>
+          <tr><td><code>M2/carga_dataset.py</code></td><td>Rotina de carga do dataset tratado no modelo relacional.</td><td class="n">M2 &ndash; CP1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>As telas conceituais da interface permanecem previstas para a Etapa 4 (M4).</p>
+  </section>
+
+  <footer>
+    Projeto Integrador | Factory Insight &ndash; Documento de Visão do Projeto &ndash; Versão 1.1<br>
+    Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas &ndash; UniSENAI SP
+  </footer>
+</div>

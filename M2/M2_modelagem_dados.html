@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrewSight &ndash; Preparação dos Dados e Modelagem do Banco (M2)</title>
+<style>
+  :root{ color-scheme: light; }
+  *{box-sizing:border-box}
+  body{background:#fff; color:#000; font-family:Arial, Helvetica, sans-serif;
+       font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased}
+  .page{max-width:860px; margin:0 auto; padding:0 28px 80px; background:#fff}
+  .runhead{border-bottom:1px solid #999; padding:18px 0 10px; font-size:12px; color:#444; line-height:1.6}
+  .cover{text-align:center; padding:56px 0 44px; border-bottom:1px solid #999}
+  h1{font-size:26px; font-weight:bold; margin:0 0 6px; letter-spacing:.01em}
+  .cover .p2{font-size:20px; font-weight:bold; margin:0 0 4px}
+  .cover .p3{font-size:15px; margin:0}
+  .cover .place{margin:44px 0 0; font-size:14px; line-height:1.7}
+  table.fields{border-collapse:collapse; margin:36px auto 0; width:100%; max-width:560px; text-align:left}
+  table.fields th{width:170px; border:1px solid #999; padding:7px 10px; font-size:13px; font-weight:bold; background:#f0f0f0; vertical-align:top}
+  table.fields td{border:1px solid #999; padding:7px 10px; font-size:13px; vertical-align:top}
+  h2{font-size:17px; font-weight:bold; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid #999}
+  h3{font-size:14px; font-weight:bold; margin:20px 0 7px}
+  h4{font-size:13px; font-weight:bold; margin:16px 0 6px}
+  p{margin:0 0 11px}
+  ul,ol{margin:0 0 11px; padding-left:22px}
+  li{margin-bottom:5px}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace; font-size:.92em; background:#f2f2f2; padding:1px 3px; border-radius:2px}
+  .tw{overflow-x:auto; margin:12px 0 16px}
+  table.d{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px}
+  table.d th{border:1px solid #999; background:#f0f0f0; padding:7px 9px; text-align:left; font-weight:bold; vertical-align:top}
+  table.d td{border:1px solid #999; padding:7px 9px; vertical-align:top; line-height:1.45}
+  table.d td.n{white-space:nowrap}
+  table.d td.c{text-align:center; white-space:nowrap}
+  table.dic{font-size:11px; min-width:0}
+  table.dic th{padding:5px 6px}
+  table.dic td{padding:4px 6px; line-height:1.38}
+  table.dic code{background:none; padding:0}
+  ol.toc{padding-left:22px} ol.toc li{margin-bottom:3px}
+  ol.toc ol{padding-left:20px; margin:3px 0 0}
+  a{color:#000}
+  figure{margin:16px 0 18px}
+  figure .svgbox{overflow-x:auto}
+  svg{display:block; margin:0 auto; max-width:100%; height:auto}
+  figcaption{margin-top:8px; font-size:12px; color:#444; text-align:center}
+  .nota{border-left:3px solid #666; background:#f6f6f6; padding:10px 14px; margin:14px 0 16px; font-size:13.5px}
+  .nota p:last-child{margin-bottom:0}
+  .tab-tit{font-weight:bold; font-size:13px; margin:18px 0 4px}
+  .orig{display:inline-block; min-width:42px; font-weight:bold; font-size:10.5px; text-align:center;
+        border:1px solid #666; border-radius:3px; padding:0 3px}
+  .o-CSV{background:#cfe3f7} .o-CAD{background:#dff0dc} .o-COMP{background:#f7dcdc}
+  .o-DER{background:#fdf0cd} .o-SIS{background:#e6e6e6}
+  footer{border-top:1px solid #999; margin-top:34px; padding-top:14px; font-size:12px; color:#444; line-height:1.6}
+  @page{ size:A4 portrait; margin:18mm 15mm; }
+  @page paisagem{ size:A4 landscape; margin:12mm 12mm; }
+  .paisagem{page:paisagem; page-break-before:always; page-break-after:always}
+  .paisagem svg{max-height:170mm}
+  @media print{
+    body{font-size:10.5pt; line-height:1.45}
+    .page{max-width:none; padding:0}
+    .cover{page-break-after:always; border-bottom:none; padding:70px 0 0}
+    .cover .place{margin-top:60px}
+    h2{font-size:13pt; page-break-after:avoid} h3{font-size:11pt; page-break-after:avoid}
+    h4{font-size:10pt; page-break-after:avoid}
+    h2,h3,h4{page-break-inside:avoid}
+    p,li{orphans:3; widows:3}
+    .tw{overflow:visible}
+    table.d{min-width:0; font-size:9pt; page-break-inside:auto}
+    table.d th, table.d td{padding:4px 6px}
+    table.dic{font-size:7.6pt} table.dic th, table.dic td{padding:2.5px 4px}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    figure{page-break-inside:avoid}
+    svg{max-height:175mm}
+    .nota{page-break-inside:avoid}
+    a{text-decoration:none}
+    footer{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="runhead">Projeto Integrador | Factory Insight<br>Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas<br>UniSENAI SP</p>
+  <header class="cover">
+    <h1>PREPARAÇÃO DOS DADOS E<br>MODELAGEM DO BANCO DE DADOS</h1>
+    <p class="p2">BrewSight &ndash; Cervejaria Steinbach S.A.</p>
+    <p class="p3">Etapa 2 &ndash; Preparação dos Dados (M2) &ndash; Checkpoint CP1</p>
+    <table class="fields">
+      <tr><th>Equipe</th><td>CodeBrew</td></tr>
+      <tr><th>Integrantes</th><td>Guilherme Melo Freitas<br>Enzo Schmitt Lima<br>Felipe Pereira Novais</td></tr>
+      <tr><th>Turma</th><td>Turma A</td></tr>
+      <tr><th>Professor(a)</th><td>Prof. Dr. Bruno Luis Soares de Lima</td></tr>
+      <tr><th>Versão</th><td>1.0</td></tr>
+      <tr><th>Data de entrega</th><td>26/09/2026</td></tr>
+    </table>
+    <p class="place">São Caetano do Sul &ndash; SP<br>2026</p>
+  </header>
+
+  <section>
+    <h2>Controle do Documento</h2>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Versão</th><th>Data</th><th>Responsável</th><th>Descrição da alteração</th></tr></thead>
+      <tbody><tr><td class="n">1.0</td><td class="n">18/09/2026</td><td class="n">Equipe CodeBrew</td>
+      <td>Versão inicial: dataset tratado, análise de aderência, modelo conceitual, DER e dicionário de dados.</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Sumário</h2>
+    <ol class="toc">
+      <li><a href="#s1">Introdução</a></li>
+      <li><a href="#s2">O dataset tratado</a></li>
+      <li><a href="#s3">O que o dataset sustenta</a></li>
+      <li><a href="#s4">Limitações do dataset e decisões de modelagem</a></li>
+      <li><a href="#s5">Modelo conceitual</a></li>
+      <li><a href="#s6">Modelo lógico &ndash; Diagrama Entidade-Relacionamento</a></li>
+      <li><a href="#s7">Dicionário de dados</a></li>
+      <li><a href="#s8">Mapeamento do dataset para o banco</a></li>
+      <li><a href="#s9">Carga executada e validação</a></li>
+      <li><a href="#s10">Cobertura dos requisitos funcionais</a></li>
+      <li><a href="#s11">Premissas, riscos e próximos passos</a></li>
+    </ol>
+    <p style="font-size:13px;color:#444">Apêndice A &ndash; Arquivos entregues nesta etapa.</p>
+  </section>
+
+
+  <section id="s1">
+    <h2>1. Introdução</h2>
+    <p>Este documento consolida a entrega da <strong>Etapa 2 (M2) &ndash; Preparação dos Dados</strong> do Projeto
+    Integrador do 2º semestre de Análise e Desenvolvimento de Sistemas, avaliada no checkpoint <strong>CP1</strong>.
+    Conforme o cronograma da proposta oficial, os entregáveis desta etapa são o <em>dataset tratado</em>, o
+    <em>dicionário de dados</em>, o <em>modelo conceitual</em> e o <em>DER inicial</em>.</p>
+    <p>A solução desenvolvida pela equipe CodeBrew chama-se <strong>BrewSight</strong> e aplica a plataforma
+    Factory Insight ao cenário de uma indústria cervejeira, a <strong>Cervejaria Steinbach S.A.</strong>, conforme
+    estabelecido no Documento de Visão (versão 1.0, de 28/08/2026). O presente documento dá continuidade àquele,
+    partindo dos 16 requisitos funcionais e 12 requisitos não funcionais ali definidos.</p>
+    <p>O trabalho desta etapa foi organizado em três frentes. A primeira consistiu em tratar o conjunto de dados
+    fornecido pela unidade curricular de Ciência de Dados. A segunda, em <strong>verificar objetivamente o que esse
+    conjunto é capaz de sustentar</strong> diante dos requisitos já assumidos &mdash; uma verificação que produziu o
+    resultado mais relevante desta entrega e está documentada na seção 4. A terceira, em projetar o modelo de dados
+    da aplicação, validá-lo com a carga real do dataset e documentá-lo.</p>
+    <p>Todas as afirmações quantitativas deste documento foram obtidas por execução sobre os arquivos entregues,
+    e não por estimativa. O modelo apresentado nas seções 5 e 6 foi efetivamente criado em um servidor MySQL e
+    carregado com os dados reais, conforme registrado na seção 9.</p>
+  </section>
+
+
+  <section id="s2">
+    <h2>2. O dataset tratado</h2>
+
+    <h3>2.1 Origem e volumetria</h3>
+    <p>O conjunto de dados foi fornecido pela unidade curricular de Ciência de Dados como
+    <code>06_qualidade_cerveja_pilsen_industrial</code>, correspondente ao Grupo 6, e representa registros de
+    qualidade de um processo de produção de cerveja pilsen. O arquivo original possui
+    <strong>5.000 registros e 15 colunas</strong>, com problemas de qualidade introduzidos propositalmente.</p>
+    <p>Após o tratamento, o conjunto entregue possui <strong>5.000 registros e 13 colunas</strong>, sem valores
+    ausentes. A série cobre o período de <strong>01/02/2026 00:00 a 16/05/2026 03:30</strong>, com
+    <strong>intervalo regular de 30 minutos</strong> entre registros consecutivos e sem interrupções &mdash;
+    são 4.999 intervalos, todos de exatamente 30 minutos.</p>
+
+    <h3>2.2 Tratamento aplicado</h3>
+    <p>O tratamento foi conduzido no notebook <code>CodeBrew_G6_tratamento_dataset.ipynb</code>, em onze etapas.
+    A tabela abaixo resume as correções efetivamente aplicadas e sua dimensão, apurada por comparação entre o
+    arquivo original e o tratado.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:52px">Etapa</th><th>Problema tratado</th><th style="width:74px">Ocorrências</th><th>Critério adotado</th></tr></thead>
+      <tbody>
+        <tr><td class="c">2</td><td>Valores ausentes em <code>status_lote</code>, <code>temperatura_c</code>, <code>pressao_bar</code> e <code>atenuacao_pct</code></td><td class="c">100</td>
+            <td>Imputação pela <strong>mediana da própria etapa de produção</strong>, não pela mediana global. A temperatura varia de 2,5&nbsp;°C na maturação a 66&nbsp;°C na brassagem; a média global (&asymp;&nbsp;21&nbsp;°C) não corresponde a nenhuma condição real de processo. Para <code>status_lote</code>, usou-se a moda.</td></tr>
+        <tr><td class="c">3</td><td>Valores negativos impossíveis em <code>pressao_bar</code>, <code>oxigenio_ppm</code> e <code>tempo_processo_h</code></td><td class="c">60</td>
+            <td>Aplicação de <code>abs()</code>. A escolha foi verificada: em <strong>60 dos 60 casos</strong> o valor absoluto cai dentro da faixa válida da respectiva etapa, o que caracteriza <strong>inversão de sinal</strong> e não ruído aleatório. O procedimento recupera a medição original em vez de descartá-la.</td></tr>
+        <tr><td class="c">4</td><td>Percentuais fora do intervalo 0&ndash;100 em <code>atenuacao_pct</code> e <code>conformidade_pct</code></td><td class="c">40</td>
+            <td>Imputação pela mediana da etapa. Diferentemente da etapa 3, estes valores <strong>não são recuperáveis</strong>: há um intervalo vazio entre o máximo válido e o mínimo inválido, o que descarta a hipótese de erro de escala.</td></tr>
+        <tr><td class="c">5</td><td>Categorias não padronizadas em <code>etapa_producao</code> e <code>turno</code></td><td class="c">12 e 9 grafias</td>
+            <td>Padronização com <code>map()</code>, a partir de dicionário construído sobre os valores efetivamente observados com <code>unique()</code>, de modo a não gerar nulos. Ex.: <code>BRASSAGEM</code>, <code>brassagem</code> e <code>Brassagem</code> convergem para <code>Brassagem</code>; <code>Manhã</code> e <code>MANHA</code> para <code>Manha</code>.</td></tr>
+        <tr><td class="c">6</td><td>Inconsistência entre <code>status_lote</code> e as medições</td><td class="c">40</td>
+            <td>Duas regras: lote <em>Aprovado</em> com <code>oxigenio_ppm</code>&nbsp;&gt;&nbsp;2 passa a <em>Reprovado</em> (20 casos); lote <em>Reprovado</em> com <code>oxigenio_ppm</code> entre 0 e 0,3 e <code>conformidade_pct</code>&nbsp;&gt;&nbsp;97 passa a <em>Aprovado</em> (20 casos).</td></tr>
+        <tr><td class="c">7</td><td>Colunas sem valor analítico</td><td class="c">2</td>
+            <td>Remoção de <code>arquivo_origem</code> e <code>usuario_importacao</code> com <code>drop()</code>: são metadados do processo de importação, sem relação com o processo produtivo.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="nota">
+      <p><strong>Decisão registrada.</strong> A regra da etapa 6 não alcança os <strong>722 lotes com status
+      <em>Observacao</em></strong>, que não satisfazem nenhuma das duas condições. Optou-se por preservá-los como
+      estão, em vez de forçar um enquadramento. Trata-se de uma decisão consciente de escopo, e não de uma omissão:
+      o status <em>Observacao</em> é modelado no banco como valor legítimo da entidade <code>status_lote</code>.</p>
+    </div>
+
+    <h3>2.3 Perfil do conjunto tratado</h3>
+    <p>Distribuição das variáveis categóricas:</p>
+    <div class="tw"><table class="d"><thead><tr><th style="width:130px">Coluna</th><th style="width:74px">Categorias</th><th>Distribuição</th></tr></thead><tbody><tr><td class="n"><code>etapa_producao</code></td><td class="c">4</td><td>Envase: <strong>1.287</strong> (25.7%) &middot; Maturacao: <strong>1.247</strong> (24.9%) &middot; Brassagem: <strong>1.240</strong> (24.8%) &middot; Fermentacao: <strong>1.226</strong> (24.5%)</td></tr><tr><td class="n"><code>turno</code></td><td class="c">3</td><td>Noite: <strong>1.726</strong> (34.5%) &middot; Tarde: <strong>1.645</strong> (32.9%) &middot; Manha: <strong>1.629</strong> (32.6%)</td></tr><tr><td class="n"><code>status_lote</code></td><td class="c">3</td><td>Aprovado: <strong>4.226</strong> (84.5%) &middot; Observacao: <strong>722</strong> (14.4%) &middot; Reprovado: <strong>52</strong> (1.0%)</td></tr></tbody></table></div>
+    <p>Estatísticas descritivas das variáveis numéricas:</p>
+    <div class="tw"><table class="d"><thead><tr><th style="width:130px">Variável</th><th style="width:52px">Unid.</th><th class="c">Mínimo</th><th class="c">Média</th><th class="c">Mediana</th><th class="c">Máximo</th><th class="c">Desvio</th></tr></thead><tbody><tr><td class="n"><code>temperatura_c</code></td><td class="c">°C</td><td class="c">0,5</td><td class="c">21,06</td><td class="c">7,4</td><td class="c">74,7</td><td class="c">26,064</td></tr><tr><td class="n"><code>pressao_bar</code></td><td class="c">bar</td><td class="c">0,5</td><td class="c">1,807</td><td class="c">1,85</td><td class="c">3,2</td><td class="c">0,536</td></tr><tr><td class="n"><code>densidade_g_ml</code></td><td class="c">g/mL</td><td class="c">0,997</td><td class="c">1,024</td><td class="c">1,018</td><td class="c">1,066</td><td class="c">0,016</td></tr><tr><td class="n"><code>oxigenio_ppm</code></td><td class="c">ppm</td><td class="c">0,05</td><td class="c">0,61</td><td class="c">0,6</td><td class="c">2,98</td><td class="c">0,292</td></tr><tr><td class="n"><code>ph</code></td><td class="c">&ndash;</td><td class="c">3,8</td><td class="c">4,352</td><td class="c">4,36</td><td class="c">4,93</td><td class="c">0,183</td></tr><tr><td class="n"><code>tempo_processo_h</code></td><td class="c">h</td><td class="c">0,5</td><td class="c">101,87</td><td class="c">2,8</td><td class="c">275,2</td><td class="c">104,803</td></tr><tr><td class="n"><code>atenuacao_pct</code></td><td class="c">%</td><td class="c">52,6</td><td class="c">73,009</td><td class="c">73,05</td><td class="c">90,9</td><td class="c">6,326</td></tr><tr><td class="n"><code>conformidade_pct</code></td><td class="c">%</td><td class="c">83,3</td><td class="c">94,972</td><td class="c">95,1</td><td class="c">100</td><td class="c">2,637</td></tr></tbody></table></div>
+    <p>As faixas observadas são coerentes com o processo cervejeiro e sustentam a modelagem: a temperatura cobre
+    desde a maturação a frio até a fervura do mosto na brassagem, e o <code>tempo_processo_h</code> separa
+    nitidamente as etapas curtas (envase e brassagem, medianas de 1,2&nbsp;h e 2,0&nbsp;h) das longas
+    (fermentação e maturação, medianas de 168,6&nbsp;h e 239,9&nbsp;h). Essa separação é usada na seção 4.</p>
+  </section>
+
+
+  <section id="s3">
+    <h2>3. O que o dataset sustenta</h2>
+    <p>Antes de modelar, a equipe confrontou as 13 colunas disponíveis com os 16 requisitos funcionais assumidos no
+    Documento de Visão. O resultado desse confronto é o que orienta todas as decisões das seções seguintes.</p>
+    <p>O dataset descreve <strong>medições de processo</strong>. Ele informa <em>quando</em> uma leitura foi tomada,
+    em que <em>etapa</em> e <em>turno</em>, quais foram os <em>valores</em> das variáveis e qual o <em>status de
+    qualidade</em> associado. Ele não informa <strong>onde</strong> (planta, linha, equipamento), <strong>a que lote
+    pertence</strong>, nem traz qualquer registro de <strong>paradas</strong>, <strong>consumo de utilidades</strong>
+    ou <strong>volumes produzidos</strong>.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:150px">Informação exigida pelos RFs</th><th style="width:96px">No dataset?</th><th>Consequência</th></tr></thead>
+      <tbody>
+        <tr><td>Medições de processo por etapa e turno</td><td class="c"><strong>Sim</strong></td><td>Sustenta RF-06, RF-10 e RF-14 diretamente.</td></tr>
+        <tr><td>Status de qualidade</td><td class="c"><strong>Sim</strong></td><td>Sustenta RF-10 (indicadores de qualidade).</td></tr>
+        <tr><td>Série temporal contínua</td><td class="c"><strong>Sim</strong></td><td>Sustenta os filtros por período do RF-04.</td></tr>
+        <tr><td>Planta, linha e equipamento</td><td class="c">Não</td><td>RF-04, RF-12 e RF-13 dependem de <strong>cadastro</strong> &mdash; o que o próprio RF-13 já previa, por ser um CRUD.</td></tr>
+        <tr><td>Identificação de lote</td><td class="c">Não</td><td>RF-05 e RF-06 dependem de dado externo. Ver seção 4.2.</td></tr>
+        <tr><td>Paradas, causas e durações</td><td class="c">Não</td><td>RF-08 e RF-09 dependem de <strong>carga complementar</strong>.</td></tr>
+        <tr><td>Tempos programados e volumes</td><td class="c">Não</td><td>RF-07 (OEE) depende de carga complementar.</td></tr>
+        <tr><td>Consumo de energia e água</td><td class="c">Não</td><td>RF-11 depende de carga complementar.</td></tr>
+        <tr><td>Usuários e perfis</td><td class="c">Não</td><td>RF-01 e RF-02 são dados da própria aplicação.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A equipe considerou reduzir o escopo do Documento de Visão para o que o dataset comprova. Essa alternativa
+    foi <strong>descartada</strong> por dois motivos. Primeiro, porque a proposta oficial pede, nesta etapa, a
+    &ldquo;definição das entidades <em>da aplicação</em> e modelagem inicial do banco de dados e das classes do
+    domínio&rdquo; &mdash; o objeto da modelagem é a aplicação, não o arquivo. Segundo, porque o próprio RF-13
+    especifica um CRUD de plantas, linhas, equipamentos e receitas, o que evidencia que o enunciado já pressupõe
+    entidades alimentadas por cadastro, e não pelo conjunto de dados histórico.</p>
+    <p>Adotou-se, portanto, o princípio que orienta este documento: <strong>modelar o domínio completo e declarar
+    explicitamente a origem de cada entidade</strong>, distinguindo o que é carregado do dataset, o que é cadastrado
+    pela aplicação e o que ainda depende de carga complementar. Nenhum dado foi inventado para preencher lacuna.</p>
+  </section>
+
+
+  <section id="s4">
+    <h2>4. Limitações do dataset e decisões de modelagem</h2>
+    <p>A ausência de identificação de lote no dataset é a limitação mais consequente, porque os requisitos RF-05
+    (consultar lotes) e RF-06 (detalhar lote) dependem dela. Antes de tratá-la como limitação, a equipe testou se o
+    lote poderia ser <strong>reconstruído</strong> a partir das colunas existentes. Foram formuladas e testadas três
+    hipóteses. <strong>Todas foram rejeitadas</strong>, e o registro desses testes é parte da entrega.</p>
+
+    <h3>4.1 Três tentativas de reconstrução do lote</h3>
+
+    <h4>Hipótese 1 &mdash; O turno identifica a janela de produção</h4>
+    <p>Se <code>turno</code> correspondesse ao horário real do registro, seria possível usá-lo para segmentar a
+    produção em janelas. Cruzou-se <code>turno</code> com a hora extraída de <code>data_hora</code>:</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Turno</th><th class="c">00h&ndash;05h</th><th class="c">06h&ndash;11h</th><th class="c">12h&ndash;17h</th><th class="c">18h&ndash;23h</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Manha</strong></td><td class="c">412</td><td class="c">384</td><td class="c">428</td><td class="c">405</td></tr>
+        <tr><td><strong>Tarde</strong></td><td class="c">411</td><td class="c">423</td><td class="c">400</td><td class="c">411</td></tr>
+        <tr><td><strong>Noite</strong></td><td class="c">433</td><td class="c">441</td><td class="c">420</td><td class="c">432</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Rejeitada.</strong> A distribuição é praticamente uniforme: registros de turno <em>Manha</em>
+    aparecem com a mesma frequência à meia-noite e ao meio-dia. O campo <code>turno</code> é
+    <strong>independente</strong> do horário do registro, ou seja, foi atribuído de forma aleatória na geração do
+    conjunto. Consequência para o modelo: <code>turno</code> é uma dimensão de classificação válida, mas
+    <strong>não pode ser derivado de <code>data_hora</code></strong> nem usado para segmentar a produção.</p>
+
+    <h4>Hipótese 2 &mdash; Registros consecutivos da mesma etapa formam um lote</h4>
+    <p>Se as leituras seguissem um lote ao longo do tempo, registros consecutivos tenderiam a repetir a mesma etapa,
+    formando blocos contíguos longos. Contaram-se os blocos de <code>etapa_producao</code> consecutiva:</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Tamanho do bloco contíguo</th><th class="c">1</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th></tr></thead>
+      <tbody><tr><td><strong>Quantidade de blocos</strong></td><td class="c">2.843</td><td class="c">668</td><td class="c">195</td><td class="c">35</td><td class="c">18</td><td class="c">1</td></tr></tbody>
+    </table></div>
+    <p><strong>Rejeitada.</strong> São <strong>3.760 blocos para 5.000 registros</strong>, dos quais 2.843 têm um
+    único registro. A etapa muda a quase toda leitura, o que é fisicamente incompatível com o acompanhamento de um
+    lote &mdash; uma maturação dura cerca de 240&nbsp;h e não poderia alternar com o envase a cada 30 minutos.</p>
+
+    <h4>Hipótese 3 &mdash; O início do lote é <code>data_hora</code> menos <code>tempo_processo_h</code></h4>
+    <p>Esta era a hipótese mais promissora. Se <code>tempo_processo_h</code> medisse o tempo decorrido desde o início
+    real da batelada, a subtração produziria o <strong>instante de início do lote</strong>, e leituras do mesmo lote
+    convergiriam para o mesmo instante. Calculou-se
+    <code>inicio = data_hora &minus; tempo_processo_h</code>:</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Verificação</th><th>Resultado</th><th>Esperado se a hipótese fosse verdadeira</th></tr></thead>
+      <tbody>
+        <tr><td>Instantes de início distintos (arredondados à hora)</td><td><strong>2.306</strong> para 5.000 leituras</td><td>Poucas centenas, correspondendo ao número de bateladas</td></tr>
+        <tr><td>Leituras por instante de início</td><td>803 instantes com uma única leitura</td><td>Vários registros por batelada</td></tr>
+        <tr><td>Instantes associados a mais de uma etapa</td><td><strong>1.299 de 2.306</strong></td><td>Zero, ou consistente com a sequência do processo</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Rejeitada.</strong> O resultado decisivo é o terceiro: 1.299 instantes de início apareceriam
+    simultaneamente em etapas diferentes, o que é impossível para uma mesma batelada. A distribuição obtida é
+    contínua, característica de valor sorteado, e não discreta, como seria a de bateladas reais.
+    <code>tempo_processo_h</code> foi gerado <strong>dentro da faixa típica de cada etapa</strong>, e não a partir de
+    um início efetivo &mdash; o que também explica a coerência das faixas por etapa observada na seção 2.3.</p>
+
+    <h3>4.2 Decisão sobre a entidade Lote</h3>
+    <div class="nota">
+      <p><strong>Conclusão dos três testes:</strong> cada linha do dataset é uma <strong>leitura de processo
+      independente</strong>, e não um ponto de uma série pertencente a um lote. Não há informação suficiente para
+      reconstruir bateladas.</p>
+    </div>
+    <p>Duas consequências foram incorporadas ao modelo:</p>
+    <ol>
+      <li><strong>A granularidade da tabela-fato é a leitura, não o lote.</strong> A tabela <code>leitura</code>
+      possui exatamente uma linha por registro do dataset, e a coluna <code>id_registro_origem</code> preserva o
+      <code>id_registro</code> original, garantindo rastreabilidade de ponta a ponta entre o arquivo entregue e o
+      banco.</li>
+      <li><strong><code>LOTE</code> permanece no modelo como entidade do domínio, mas não é populada pelo
+      dataset.</strong> A chave estrangeira <code>leitura.id_lote</code> é <strong>anulável</strong> e permanece
+      nula na carga inicial. Optou-se deliberadamente por <em>não</em> gerar lotes sintéticos: atribuir bateladas
+      arbitrárias produziria indicadores de aparência correta e conteúdo falso, o que é pior do que uma lacuna
+      declarada.</li>
+    </ol>
+    <p>A coluna <code>status_lote</code> do dataset foi mapeada para <code>leitura.id_status_lote</code>, isto é,
+    como o status de qualidade <em>observado naquela leitura</em>. A entidade <code>lote</code> mantém seu próprio
+    campo de status, para quando houver dado de batelada.</p>
+
+    <h3>4.3 Entidades sem lastro no dataset</h3>
+    <p>Além de <code>lote</code>, quatro entidades do modelo não têm origem no conjunto de dados e dependem de carga
+    complementar a ser definida na etapa M3, em conjunto com as unidades curriculares de Back-end e Ciência de Dados:</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:170px">Entidade</th><th style="width:96px">Requisito</th><th>Origem prevista</th></tr></thead>
+      <tbody>
+        <tr><td><code>parada</code></td><td>RF-08, RF-09</td><td>Registro de apontamento de manutenção. Sem ele, o gráfico de Pareto de causas não tem dado de entrada.</td></tr>
+        <tr><td><code>apontamento_producao</code></td><td>RF-07</td><td>Tempos programados, tempos de parada e volumes por linha e turno. É a base dos três componentes do OEE.</td></tr>
+        <tr><td><code>consumo_utilidade</code></td><td>RF-11</td><td>Medição diária de energia e água por planta.</td></tr>
+        <tr><td><code>lote</code></td><td>RF-05, RF-06</td><td>Ordem de produção, conforme seção 4.2.</td></tr>
+      </tbody>
+    </table></div>
+    <p>As entidades de cadastro (<code>planta</code>, <code>linha_producao</code>, <code>equipamento</code>,
+    <code>receita</code>, <code>usuario</code> e demais) não constituem lacuna: são alimentadas pelo próprio CRUD
+    previsto no RF-13 e já foram populadas na carga descrita na seção 9.</p>
+
+    <h3>4.4 Princípio de modelagem adotado</h3>
+    <p>O modelo apresentado a seguir é <strong>completo em relação ao domínio</strong> e <strong>honesto em relação
+    à origem dos dados</strong>. Toda tabela e toda coluna do dicionário da seção 7 trazem uma marcação de origem, e
+    o modelo conceitual da seção 5 está colorido segundo esse mesmo critério. Um leitor do documento consegue, em um
+    único diagrama, distinguir o que já está populado do que ainda depende de dado externo.</p>
+  </section>
+
+
+  <section id="s5">
+    <h2>5. Modelo conceitual</h2>
+    <p>O modelo conceitual representa as entidades de negócio da plataforma e suas relações, sem preocupação com
+    tipos de dados ou chaves. As entidades estão <strong>coloridas pela origem do dado</strong>, conforme o princípio
+    firmado na seção 4.4: em azul, o que é populado pelo dataset tratado; em verde, o que é alimentado pelo cadastro
+    da aplicação; em vermelho, o que ainda depende de carga complementar.</p>
+    <figure>
+      <div class="svgbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1078 478" width="1078" role="img" aria-label="Modelo conceitual de dados, com as entidades coloridas pela origem do dado">
+<style>.en{font:bold 10.6px Arial,Helvetica,sans-serif;fill:#000}.vb{font:italic 9px Arial,Helvetica,sans-serif;fill:#444}.cd{font:bold 8.6px Arial,Helvetica,sans-serif;fill:#000}.ln{stroke:#333;stroke-width:1;fill:none}.lg{font:9.6px Arial,Helvetica,sans-serif;fill:#000}.lgb{font:bold 10px Arial,Helvetica,sans-serif;fill:#000}</style>
+<path class="ln" d="M 240.0 116.0 H 186.0 V 151.0 H 178.0"/>
+<text class="cd" x="237.0" y="112.0" text-anchor="end">N</text>
+<text class="cd" x="182.0" y="147.0">1</text>
+<path class="ln" d="M 240.0 116.0 H 193.5 V 221.0 H 178.0"/>
+<text class="cd" x="237.0" y="112.0" text-anchor="end">N</text>
+<text class="cd" x="182.0" y="217.0">1</text>
+<path class="ln" d="M 240.0 186.0 H 201.0 V 221.0 H 178.0"/>
+<text class="cd" x="237.0" y="182.0" text-anchor="end">N</text>
+<text class="cd" x="182.0" y="217.0">1</text>
+<path class="ln" d="M 460.0 256.0 H 406.0 V 221.0 H 178.0"/>
+<text class="cd" x="457.0" y="252.0" text-anchor="end">N</text>
+<text class="cd" x="182.0" y="217.0">1</text>
+<path class="ln" d="M 460.0 46.0 H 413.5 V 186.0 H 398.0"/>
+<text class="cd" x="457.0" y="42.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="182.0">1</text>
+<path class="ln" d="M 460.0 116.0 H 421.0 V 186.0 H 398.0"/>
+<text class="cd" x="457.0" y="112.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="182.0">1</text>
+<path class="ln" d="M 460.0 326.0 H 428.5 V 186.0 H 398.0"/>
+<text class="cd" x="457.0" y="322.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="182.0">1</text>
+<path class="ln" d="M 460.0 116.0 H 436.0 V 291.0 H 178.0"/>
+<text class="cd" x="457.0" y="112.0" text-anchor="end">N</text>
+<text class="cd" x="182.0" y="287.0">1</text>
+<path class="ln" d="M 460.0 326.0 H 406.0 V 326.0 H 398.0"/>
+<text class="cd" x="457.0" y="322.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="322.0">1</text>
+<path class="ln" d="M 680.0 186.0 H 626.0 V 326.0 H 398.0"/>
+<text class="cd" x="677.0" y="182.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="322.0">1</text>
+<path class="ln" d="M 680.0 256.0 H 633.5 V 326.0 H 398.0"/>
+<text class="cd" x="677.0" y="252.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="322.0">1</text>
+<path class="ln" d="M 680.0 186.0 H 641.0 V 256.0 H 398.0"/>
+<text class="cd" x="677.0" y="182.0" text-anchor="end">N</text>
+<text class="cd" x="402.0" y="252.0">1</text>
+<path class="ln" d="M 680.0 186.0 H 648.5 V 116.0 H 618.0"/>
+<text class="cd" x="677.0" y="182.0" text-anchor="end">N</text>
+<text class="cd" x="622.0" y="112.0">1</text>
+<path class="ln" d="M 680.0 186.0 H 656.0 V 46.0 H 618.0"/>
+<text class="cd" x="677.0" y="182.0" text-anchor="end">N</text>
+<text class="cd" x="622.0" y="42.0">1</text>
+<path class="ln" d="M 680.0 256.0 H 626.0 V 46.0 H 618.0"/>
+<text class="cd" x="677.0" y="252.0" text-anchor="end">N</text>
+<text class="cd" x="622.0" y="42.0">1</text>
+<path class="ln" d="M 680.0 256.0 H 633.5 V 186.0 H 618.0"/>
+<text class="cd" x="677.0" y="252.0" text-anchor="end">N</text>
+<text class="cd" x="622.0" y="182.0">1</text>
+<path class="ln" d="M 900.0 221.0 H 846.0 V 186.0 H 838.0"/>
+<text class="cd" x="897.0" y="217.0" text-anchor="end">N</text>
+<text class="cd" x="842.0" y="182.0">1</text>
+<path class="ln" d="M 900.0 221.0 H 853.5 V 396.0 H 618.0"/>
+<text class="cd" x="897.0" y="217.0" text-anchor="end">N</text>
+<text class="cd" x="622.0" y="392.0">1</text>
+<rect x="20.0" y="131.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="99.0" y="155.0" text-anchor="middle">PERFIL</text>
+<rect x="20.0" y="201.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="99.0" y="225.0" text-anchor="middle">PLANTA</text>
+<rect x="20.0" y="271.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="99.0" y="295.0" text-anchor="middle">RECEITA</text>
+<rect x="240.0" y="96.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="319.0" y="120.0" text-anchor="middle">USUÁRIO</text>
+<rect x="240.0" y="166.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="319.0" y="184.0" text-anchor="middle">LINHA DE</text>
+<text class="en" x="319.0" y="195.5" text-anchor="middle">PRODUÇÃO</text>
+<rect x="240.0" y="236.0" width="158" height="40" rx="3" fill="#cfe3f7" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="319.0" y="254.0" text-anchor="middle">ETAPA DE</text>
+<text class="en" x="319.0" y="265.5" text-anchor="middle">PRODUÇÃO</text>
+<rect x="240.0" y="306.0" width="158" height="40" rx="3" fill="#cfe3f7" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="319.0" y="330.0" text-anchor="middle">TURNO</text>
+<rect x="460.0" y="26.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="50.0" text-anchor="middle">EQUIPAMENTO</text>
+<rect x="460.0" y="96.0" width="158" height="40" rx="3" fill="#f7dcdc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="120.0" text-anchor="middle">LOTE</text>
+<rect x="460.0" y="166.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="184.0" text-anchor="middle">CAUSA DE</text>
+<text class="en" x="539.0" y="195.5" text-anchor="middle">PARADA</text>
+<rect x="460.0" y="236.0" width="158" height="40" rx="3" fill="#f7dcdc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="254.0" text-anchor="middle">CONSUMO DE</text>
+<text class="en" x="539.0" y="265.5" text-anchor="middle">UTILIDADE</text>
+<rect x="460.0" y="306.0" width="158" height="40" rx="3" fill="#f7dcdc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="324.0" text-anchor="middle">APONTAMENTO DE</text>
+<text class="en" x="539.0" y="335.5" text-anchor="middle">PRODUÇÃO</text>
+<rect x="460.0" y="376.0" width="158" height="40" rx="3" fill="#dff0dc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="539.0" y="394.0" text-anchor="middle">VARIÁVEL DE</text>
+<text class="en" x="539.0" y="405.5" text-anchor="middle">PROCESSO</text>
+<rect x="680.0" y="166.0" width="158" height="40" rx="3" fill="#cfe3f7" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="759.0" y="190.0" text-anchor="middle">LEITURA</text>
+<rect x="680.0" y="236.0" width="158" height="40" rx="3" fill="#f7dcdc" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="759.0" y="260.0" text-anchor="middle">PARADA</text>
+<rect x="900.0" y="201.0" width="158" height="40" rx="3" fill="#cfe3f7" stroke="#000" stroke-width="1.1"/>
+<text class="en" x="979.0" y="225.0" text-anchor="middle">MEDIÇÃO</text>
+<text class="lgb" x="20" y="444.0">Origem do dado:</text>
+<rect x="122.0" y="435.0" width="12" height="10" rx="2" fill="#cfe3f7" stroke="#000" stroke-width="0.9"/>
+<text class="lg" x="138.0" y="444.0">Populada pelo dataset tratado</text>
+<rect x="307.4" y="435.0" width="12" height="10" rx="2" fill="#dff0dc" stroke="#000" stroke-width="0.9"/>
+<text class="lg" x="323.4" y="444.0">Populada por cadastro da aplicação (RF-13)</text>
+<rect x="559.7" y="435.0" width="12" height="10" rx="2" fill="#f7dcdc" stroke="#000" stroke-width="0.9"/>
+<text class="lg" x="575.7" y="444.0">Depende de carga complementar (ausente no dataset)</text>
+<text class="lg" x="20" y="460.0">Cardinalidade lida do lado 1 para o lado N. Entidades de apoio (tipos e status) foram omitidas neste nível e constam no DER da seção 6.</text>
+</svg></div>
+      <figcaption>Figura 1 &ndash; Modelo conceitual de dados do BrewSight, com as entidades identificadas por origem do dado.</figcaption>
+    </figure>
+
+    <h3>5.1 Entidades do domínio</h3>
+    <p>As entidades organizam-se em sete módulos funcionais:</p>
+    <ul>
+      <li><strong>Estrutura industrial</strong> &ndash; <code>planta</code>, <code>linha_producao</code>,
+      <code>equipamento</code> e <code>tipo_equipamento</code>. Descrevem onde a produção acontece e sustentam os
+      filtros do RF-04 e o comparativo entre unidades do RF-12.</li>
+      <li><strong>Produção</strong> &ndash; <code>receita</code>, <code>lote</code>, <code>etapa_producao</code>,
+      <code>turno</code> e <code>status_lote</code>. Descrevem o que é produzido e em que condição.</li>
+      <li><strong>Processo e medição</strong> &ndash; <code>leitura</code>, <code>medicao</code>,
+      <code>variavel_processo</code> e <code>limite_variavel</code>. É o núcleo carregado pelo dataset.</li>
+      <li><strong>Manutenção e paradas</strong> &ndash; <code>parada</code>, <code>causa_parada</code> e
+      <code>tipo_parada</code>, base do RF-08 e do Pareto do RF-09.</li>
+      <li><strong>Utilidades</strong> &ndash; <code>consumo_utilidade</code> e <code>tipo_utilidade</code> (RF-11).</li>
+      <li><strong>Desempenho</strong> &ndash; <code>apontamento_producao</code>, base do OEE (RF-07).</li>
+      <li><strong>Segurança e acesso</strong> &ndash; <code>usuario</code> e <code>perfil</code> (RF-01 e RF-02).</li>
+    </ul>
+
+    <h3>5.2 Relacionamentos</h3>
+    <p>Os relacionamentos do modelo conceitual, com a leitura do lado 1 para o lado N:</p>
+    <div class="tw"><table class="d"><thead><tr><th>Entidade (lado 1)</th><th style="width:90px">Relação</th><th>Entidade (lado N)</th><th style="width:80px">Cardinalidade</th></tr></thead><tbody><tr><td class="n">PERFIL</td><td class="c"><em>define</em></td><td class="n">USUÁRIO</td><td class="c">1 : N</td></tr><tr><td class="n">PLANTA</td><td class="c"><em>vincula</em></td><td class="n">USUÁRIO</td><td class="c">1 : N</td></tr><tr><td class="n">PLANTA</td><td class="c"><em>possui</em></td><td class="n">LINHA DE PRODUÇÃO</td><td class="c">1 : N</td></tr><tr><td class="n">PLANTA</td><td class="c"><em>registra</em></td><td class="n">CONSUMO DE UTILIDADE</td><td class="c">1 : N</td></tr><tr><td class="n">LINHA DE PRODUÇÃO</td><td class="c"><em>contém</em></td><td class="n">EQUIPAMENTO</td><td class="c">1 : N</td></tr><tr><td class="n">LINHA DE PRODUÇÃO</td><td class="c"><em>produz</em></td><td class="n">LOTE</td><td class="c">1 : N</td></tr><tr><td class="n">LINHA DE PRODUÇÃO</td><td class="c"><em>apura</em></td><td class="n">APONTAMENTO DE PRODUÇÃO</td><td class="c">1 : N</td></tr><tr><td class="n">RECEITA</td><td class="c"><em>especifica</em></td><td class="n">LOTE</td><td class="c">1 : N</td></tr><tr><td class="n">TURNO</td><td class="c"><em>delimita</em></td><td class="n">APONTAMENTO DE PRODUÇÃO</td><td class="c">1 : N</td></tr><tr><td class="n">TURNO</td><td class="c"><em>situa</em></td><td class="n">LEITURA</td><td class="c">1 : N</td></tr><tr><td class="n">TURNO</td><td class="c"><em>situa</em></td><td class="n">PARADA</td><td class="c">1 : N</td></tr><tr><td class="n">ETAPA DE PRODUÇÃO</td><td class="c"><em>classifica</em></td><td class="n">LEITURA</td><td class="c">1 : N</td></tr><tr><td class="n">LOTE</td><td class="c"><em>gera</em></td><td class="n">LEITURA</td><td class="c">1 : N</td></tr><tr><td class="n">EQUIPAMENTO</td><td class="c"><em>origina</em></td><td class="n">LEITURA</td><td class="c">1 : N</td></tr><tr><td class="n">EQUIPAMENTO</td><td class="c"><em>sofre</em></td><td class="n">PARADA</td><td class="c">1 : N</td></tr><tr><td class="n">CAUSA DE PARADA</td><td class="c"><em>motiva</em></td><td class="n">PARADA</td><td class="c">1 : N</td></tr><tr><td class="n">LEITURA</td><td class="c"><em>contém</em></td><td class="n">MEDIÇÃO</td><td class="c">1 : N</td></tr><tr><td class="n">VARIÁVEL DE PROCESSO</td><td class="c"><em>define</em></td><td class="n">MEDIÇÃO</td><td class="c">1 : N</td></tr></tbody></table></div>
+
+    <h3>5.3 Decisão de modelagem: leitura e medição separadas</h3>
+    <p>As cinco variáveis medidas &mdash; temperatura, pressão, densidade, oxigênio dissolvido e pH &mdash; não foram
+    modeladas como cinco colunas de <code>leitura</code>, mas como registros da entidade <code>medicao</code>,
+    associada ao catálogo <code>variavel_processo</code>. A decisão tem três justificativas:</p>
+    <ul>
+      <li><strong>RF-14 (sinalizar desvio)</strong> exige limites por variável e por etapa. Com o catálogo, a faixa
+      fica em <code>limite_variavel</code> e a verificação é uma junção; com colunas fixas, a aplicação precisaria
+      conhecer nomes de coluna em código.</li>
+      <li><strong>RNF-09 (escalabilidade)</strong> determina que o modelo suporte novas unidades sem alteração de
+      esquema. Incluir uma sexta variável passa a ser inserção de registro, não alteração de tabela.</li>
+      <li><strong>Modelagem orientada a objetos (M3)</strong> &ndash; a estrutura resultante traduz-se em
+      composição entre as classes <code>Leitura</code>, <code>Medicao</code> e <code>VariavelProcesso</code>,
+      mais adequada ao Diagrama de Classes previsto para a etapa seguinte do que uma classe com sete atributos
+      numéricos avulsos.</li>
+    </ul>
+    <p>Os campos <code>atenuacao_pct</code> e <code>conformidade_pct</code> permanecem em <code>leitura</code>, por
+    serem <strong>indicadores calculados sobre o estado do produto</strong>, e não variáveis instrumentadas de
+    processo. A distinção é intencional.</p>
+
+    <h3>5.4 Regras de negócio incorporadas ao modelo</h3>
+    <ol>
+      <li>Uma leitura pertence a exatamente uma etapa e a um turno, e registra um único status de qualidade.</li>
+      <li>Uma leitura possui no máximo uma medição por variável, garantido por chave única
+      <code>(id_leitura, id_variavel)</code>.</li>
+      <li>Cada par variável&times;etapa admite uma única faixa de limites vigente.</li>
+      <li>Um lote pertence a uma linha e é produzido segundo uma receita; sua data de término, quando informada,
+      não pode ser anterior à de início.</li>
+      <li>Uma parada refere-se a um equipamento e a uma causa, e sua duração não pode ser negativa.</li>
+      <li>O tempo de parada apontado não pode exceder o tempo programado, e o volume aprovado não pode exceder o
+      volume produzido &mdash; restrições que impedem OEE superior a 100%.</li>
+      <li>Senhas são armazenadas exclusivamente como hash BCrypt, conforme o RNF-04.</li>
+      <li>A exclusão de uma leitura remove suas medições em cascata; as demais relações são restritivas, para que
+      um cadastro em uso não possa ser apagado.</li>
+    </ol>
+  </section>
+
+
+  <section id="s6">
+    <h2>6. Modelo lógico &ndash; Diagrama Entidade-Relacionamento</h2>
+    <p>O DER detalha o modelo conceitual em 21 tabelas, com tipos, chaves e obrigatoriedade. As cores identificam os
+    módulos funcionais descritos na seção 5.1.</p>
+  </section>
+
+  <div class="paisagem">
+    <figure>
+      <div class="svgbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1294 848" width="1294" role="img" aria-label="Diagrama Entidade-Relacionamento do banco de dados BrewSight">
+<style>.tn{font:bold 10.3px Arial,Helvetica,sans-serif;fill:#000}.cn{font:9px Arial,Helvetica,sans-serif;fill:#000}.ct{font:8.2px Arial,Helvetica,sans-serif;fill:#555}.kk{font:bold 8px Arial,Helvetica,sans-serif;fill:#000}.rel{stroke:#333;stroke-width:1;fill:none}.bx{stroke:#000;stroke-width:1}.hd{stroke:#000;stroke-width:1}.lg{font:9.5px Arial,Helvetica,sans-serif;fill:#000}.lgb{font:bold 10px Arial,Helvetica,sans-serif;fill:#000}</style>
+<path class="rel" d="M 278.0 266.9 H 242.0 V 162.8 H 236.0"/>
+<path class="rel" d="M 278.0 266.9 l -8 -3.6 M 278.0 266.9 l -8 0 M 278.0 266.9 l -8 3.6"/>
+<path class="rel" d="M 242.0 162.8 v -4 M 242.0 162.8 v 4"/>
+<path class="rel" d="M 538.0 535.8 H 502.0 V 253.3 H 496.0"/>
+<path class="rel" d="M 538.0 535.8 l -8 -3.6 M 538.0 535.8 l -8 0 M 538.0 535.8 l -8 3.6"/>
+<path class="rel" d="M 502.0 253.3 v -4 M 502.0 253.3 v 4"/>
+<path class="rel" d="M 538.0 549.4 H 507.2 V 402.4 H 236.0"/>
+<path class="rel" d="M 538.0 549.4 l -8 -3.6 M 538.0 549.4 l -8 0 M 538.0 549.4 l -8 3.6"/>
+<path class="rel" d="M 242.0 402.4 v -4 M 242.0 402.4 v 4"/>
+<path class="rel" d="M 538.0 382.0 H 512.4 V 488.2 H 236.0"/>
+<path class="rel" d="M 538.0 382.0 l -8 -3.6 M 538.0 382.0 l -8 0 M 538.0 382.0 l -8 3.6"/>
+<path class="rel" d="M 242.0 488.2 v -4 M 242.0 488.2 v 4"/>
+<path class="rel" d="M 538.0 395.6 H 517.6 V 253.3 H 496.0"/>
+<path class="rel" d="M 538.0 395.6 l -8 -3.6 M 538.0 395.6 l -8 0 M 538.0 395.6 l -8 3.6"/>
+<path class="rel" d="M 502.0 253.3 v -4 M 502.0 253.3 v 4"/>
+<path class="rel" d="M 538.0 409.2 H 522.8 V 642.0 H 236.0"/>
+<path class="rel" d="M 538.0 409.2 l -8 -3.6 M 538.0 409.2 l -8 0 M 538.0 409.2 l -8 3.6"/>
+<path class="rel" d="M 242.0 642.0 v -4 M 242.0 642.0 v 4"/>
+<path class="rel" d="M 798.0 305.1 H 762.0 V 354.8 H 756.0"/>
+<path class="rel" d="M 798.0 305.1 l -8 -3.6 M 798.0 305.1 l -8 0 M 798.0 305.1 l -8 3.6"/>
+<path class="rel" d="M 762.0 354.8 v -4 M 762.0 354.8 v 4"/>
+<path class="rel" d="M 798.0 318.7 H 767.2 V 522.2 H 756.0"/>
+<path class="rel" d="M 798.0 318.7 l -8 -3.6 M 798.0 318.7 l -8 0 M 798.0 318.7 l -8 3.6"/>
+<path class="rel" d="M 762.0 522.2 v -4 M 762.0 522.2 v 4"/>
+<path class="rel" d="M 798.0 332.3 H 772.4 V 492.9 H 496.0"/>
+<path class="rel" d="M 798.0 332.3 l -8 -3.6 M 798.0 332.3 l -8 0 M 798.0 332.3 l -8 3.6"/>
+<path class="rel" d="M 502.0 492.9 v -4 M 502.0 492.9 v 4"/>
+<path class="rel" d="M 798.0 345.9 H 777.6 V 605.9 H 496.0"/>
+<path class="rel" d="M 798.0 345.9 l -8 -3.6 M 798.0 345.9 l -8 0 M 798.0 345.9 l -8 3.6"/>
+<path class="rel" d="M 502.0 605.9 v -4 M 502.0 605.9 v 4"/>
+<path class="rel" d="M 798.0 359.5 H 782.8 V 642.0 H 236.0"/>
+<path class="rel" d="M 798.0 359.5 l -8 -3.6 M 798.0 359.5 l -8 0 M 798.0 359.5 l -8 3.6"/>
+<path class="rel" d="M 242.0 642.0 v -4 M 242.0 642.0 v 4"/>
+<path class="rel" d="M 1058.0 416.0 H 1022.0 V 277.9 H 1016.0"/>
+<path class="rel" d="M 1058.0 416.0 l -8 -3.6 M 1058.0 416.0 l -8 0 M 1058.0 416.0 l -8 3.6"/>
+<path class="rel" d="M 1022.0 277.9 v -4 M 1022.0 277.9 v 4"/>
+<path class="rel" d="M 1058.0 429.6 H 1027.2 V 379.9 H 496.0"/>
+<path class="rel" d="M 1058.0 429.6 l -8 -3.6 M 1058.0 429.6 l -8 0 M 1058.0 429.6 l -8 3.6"/>
+<path class="rel" d="M 502.0 379.9 v -4 M 502.0 379.9 v 4"/>
+<path class="rel" d="M 538.0 716.8 H 528.0 V 379.9 H 496.0"/>
+<path class="rel" d="M 538.0 716.8 l -8 -3.6 M 538.0 716.8 l -8 0 M 538.0 716.8 l -8 3.6"/>
+<path class="rel" d="M 502.0 379.9 v -4 M 502.0 379.9 v 4"/>
+<path class="rel" d="M 538.0 730.4 H 502.0 V 492.9 H 496.0"/>
+<path class="rel" d="M 538.0 730.4 l -8 -3.6 M 538.0 730.4 l -8 0 M 538.0 730.4 l -8 3.6"/>
+<path class="rel" d="M 502.0 492.9 v -4 M 502.0 492.9 v 4"/>
+<path class="rel" d="M 278.0 718.9 H 247.2 V 741.4 H 236.0"/>
+<path class="rel" d="M 278.0 718.9 l -8 -3.6 M 278.0 718.9 l -8 0 M 278.0 718.9 l -8 3.6"/>
+<path class="rel" d="M 242.0 741.4 v -4 M 242.0 741.4 v 4"/>
+<path class="rel" d="M 798.0 486.1 H 788.0 V 522.2 H 756.0"/>
+<path class="rel" d="M 798.0 486.1 l -8 -3.6 M 798.0 486.1 l -8 0 M 798.0 486.1 l -8 3.6"/>
+<path class="rel" d="M 762.0 522.2 v -4 M 762.0 522.2 v 4"/>
+<path class="rel" d="M 798.0 499.7 H 762.0 V 705.3 H 496.0"/>
+<path class="rel" d="M 798.0 499.7 l -8 -3.6 M 798.0 499.7 l -8 0 M 798.0 499.7 l -8 3.6"/>
+<path class="rel" d="M 502.0 705.3 v -4 M 502.0 705.3 v 4"/>
+<path class="rel" d="M 798.0 513.3 H 767.2 V 605.9 H 496.0"/>
+<path class="rel" d="M 798.0 513.3 l -8 -3.6 M 798.0 513.3 l -8 0 M 798.0 513.3 l -8 3.6"/>
+<path class="rel" d="M 502.0 605.9 v -4 M 502.0 605.9 v 4"/>
+<path class="rel" d="M 538.0 74.4 H 507.2 V 162.8 H 236.0"/>
+<path class="rel" d="M 538.0 74.4 l -8 -3.6 M 538.0 74.4 l -8 0 M 538.0 74.4 l -8 3.6"/>
+<path class="rel" d="M 242.0 162.8 v -4 M 242.0 162.8 v 4"/>
+<path class="rel" d="M 538.0 88.0 H 512.4 V 316.6 H 236.0"/>
+<path class="rel" d="M 538.0 88.0 l -8 -3.6 M 538.0 88.0 l -8 0 M 538.0 88.0 l -8 3.6"/>
+<path class="rel" d="M 242.0 316.6 v -4 M 242.0 316.6 v 4"/>
+<path class="rel" d="M 538.0 201.0 H 517.6 V 253.3 H 496.0"/>
+<path class="rel" d="M 538.0 201.0 l -8 -3.6 M 538.0 201.0 l -8 0 M 538.0 201.0 l -8 3.6"/>
+<path class="rel" d="M 502.0 253.3 v -4 M 502.0 253.3 v 4"/>
+<path class="rel" d="M 538.0 214.6 H 522.8 V 605.9 H 496.0"/>
+<path class="rel" d="M 538.0 214.6 l -8 -3.6 M 538.0 214.6 l -8 0 M 538.0 214.6 l -8 3.6"/>
+<path class="rel" d="M 502.0 605.9 v -4 M 502.0 605.9 v 4"/>
+<path class="rel" d="M 278.0 99.5 H 252.4 V 77.0 H 236.0"/>
+<path class="rel" d="M 278.0 99.5 l -8 -3.6 M 278.0 99.5 l -8 0 M 278.0 99.5 l -8 3.6"/>
+<path class="rel" d="M 242.0 77.0 v -4 M 242.0 77.0 v 4"/>
+<path class="rel" d="M 278.0 113.1 H 257.6 V 162.8 H 236.0"/>
+<path class="rel" d="M 278.0 113.1 l -8 -3.6 M 278.0 113.1 l -8 0 M 278.0 113.1 l -8 3.6"/>
+<path class="rel" d="M 242.0 162.8 v -4 M 242.0 162.8 v 4"/>
+<rect class="bx" x="18.0" y="136.0" width="218" height="133.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="136.0" width="218" height="20" fill="#dce6f4"/>
+<text class="tn" x="24.0" y="150.0">planta</text>
+<text class="kk" x="24.0" y="166.0">PK</text>
+<text class="cn" x="44.0" y="166.0">id_planta</text>
+<text class="ct" x="230.0" y="166.0" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="179.6">UK</text>
+<text class="cn" x="44.0" y="179.6">cod_planta</text>
+<text class="ct" x="230.0" y="179.6" text-anchor="end">VC(10)</text>
+<text class="ct" x="38.5" y="179.6">*</text>
+<text class="cn" x="44.0" y="193.2">nome</text>
+<text class="ct" x="230.0" y="193.2" text-anchor="end">VC(80)</text>
+<text class="ct" x="38.5" y="193.2">*</text>
+<text class="cn" x="44.0" y="206.8">cidade</text>
+<text class="ct" x="230.0" y="206.8" text-anchor="end">VC(60)</text>
+<text class="ct" x="38.5" y="206.8">*</text>
+<text class="cn" x="44.0" y="220.4">uf</text>
+<text class="ct" x="230.0" y="220.4" text-anchor="end">CHAR(2)</text>
+<text class="ct" x="38.5" y="220.4">*</text>
+<text class="cn" x="44.0" y="234.0">capacidade_anual_hl</text>
+<text class="ct" x="230.0" y="234.0" text-anchor="end">DEC(12,2)</text>
+<text class="cn" x="44.0" y="247.6">data_inicio_operacao</text>
+<text class="ct" x="230.0" y="247.6" text-anchor="end">DATE</text>
+<text class="cn" x="44.0" y="261.2">ativa</text>
+<text class="ct" x="230.0" y="261.2" text-anchor="end">BOOL</text>
+<text class="ct" x="38.5" y="261.2">*</text>
+<line x1="18.0" y1="156.0" x2="236.0" y2="156.0" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="226.5" width="218" height="106.6" fill="#fff"/>
+<rect class="hd" x="278.0" y="226.5" width="218" height="20" fill="#dce6f4"/>
+<text class="tn" x="284.0" y="240.5">linha_producao</text>
+<text class="kk" x="284.0" y="256.5">PK</text>
+<text class="cn" x="304.0" y="256.5">id_linha</text>
+<text class="ct" x="490.0" y="256.5" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="270.1">FK</text>
+<text class="cn" x="304.0" y="270.1">id_planta</text>
+<text class="ct" x="490.0" y="270.1" text-anchor="end">INT</text>
+<text class="ct" x="298.5" y="270.1">*</text>
+<text class="kk" x="284.0" y="283.7">UK</text>
+<text class="cn" x="304.0" y="283.7">cod_linha</text>
+<text class="ct" x="490.0" y="283.7" text-anchor="end">VC(10)</text>
+<text class="ct" x="298.5" y="283.7">*</text>
+<text class="cn" x="304.0" y="297.3">nome</text>
+<text class="ct" x="490.0" y="297.3" text-anchor="end">VC(80)</text>
+<text class="ct" x="298.5" y="297.3">*</text>
+<text class="cn" x="304.0" y="310.9">capacidade_hl_dia</text>
+<text class="ct" x="490.0" y="310.9" text-anchor="end">DEC(10,2)</text>
+<text class="cn" x="304.0" y="324.5">ativa</text>
+<text class="ct" x="490.0" y="324.5" text-anchor="end">BOOL</text>
+<text class="ct" x="298.5" y="324.5">*</text>
+<line x1="278.0" y1="246.5" x2="496.0" y2="246.5" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="375.6" width="218" height="65.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="375.6" width="218" height="20" fill="#dce6f4"/>
+<text class="tn" x="24.0" y="389.6">tipo_equipamento</text>
+<text class="kk" x="24.0" y="405.6">PK</text>
+<text class="cn" x="44.0" y="405.6">id_tipo_equipamento</text>
+<text class="ct" x="230.0" y="405.6" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="419.2">UK</text>
+<text class="cn" x="44.0" y="419.2">nome</text>
+<text class="ct" x="230.0" y="419.2" text-anchor="end">VC(60)</text>
+<text class="ct" x="38.5" y="419.2">*</text>
+<text class="cn" x="44.0" y="432.8">descricao</text>
+<text class="ct" x="230.0" y="432.8" text-anchor="end">VC(200)</text>
+<line x1="18.0" y1="395.6" x2="236.0" y2="395.6" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="538.0" y="495.4" width="218" height="161.0" fill="#fff"/>
+<rect class="hd" x="538.0" y="495.4" width="218" height="20" fill="#dce6f4"/>
+<text class="tn" x="544.0" y="509.4">equipamento</text>
+<text class="kk" x="544.0" y="525.4">PK</text>
+<text class="cn" x="564.0" y="525.4">id_equipamento</text>
+<text class="ct" x="750.0" y="525.4" text-anchor="end">INT</text>
+<text class="kk" x="544.0" y="539.0">FK</text>
+<text class="cn" x="564.0" y="539.0">id_linha</text>
+<text class="ct" x="750.0" y="539.0" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="539.0">*</text>
+<text class="kk" x="544.0" y="552.6">FK</text>
+<text class="cn" x="564.0" y="552.6">id_tipo_equipamento</text>
+<text class="ct" x="750.0" y="552.6" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="552.6">*</text>
+<text class="kk" x="544.0" y="566.2">UK</text>
+<text class="cn" x="564.0" y="566.2">cod_equipamento</text>
+<text class="ct" x="750.0" y="566.2" text-anchor="end">VC(20)</text>
+<text class="ct" x="558.5" y="566.2">*</text>
+<text class="cn" x="564.0" y="579.8">nome</text>
+<text class="ct" x="750.0" y="579.8" text-anchor="end">VC(80)</text>
+<text class="ct" x="558.5" y="579.8">*</text>
+<text class="cn" x="564.0" y="593.4">fabricante</text>
+<text class="ct" x="750.0" y="593.4" text-anchor="end">VC(60)</text>
+<text class="cn" x="564.0" y="607.0">modelo</text>
+<text class="ct" x="750.0" y="607.0" text-anchor="end">VC(60)</text>
+<text class="cn" x="564.0" y="620.6">ano_instalacao</text>
+<text class="ct" x="750.0" y="620.6" text-anchor="end">SINT</text>
+<text class="cn" x="564.0" y="634.2">capacidade_hl</text>
+<text class="ct" x="750.0" y="634.2" text-anchor="end">DEC(10,2)</text>
+<text class="cn" x="564.0" y="647.8">situacao</text>
+<text class="ct" x="750.0" y="647.8" text-anchor="end">VC(15)</text>
+<text class="ct" x="558.5" y="647.8">*</text>
+<line x1="538.0" y1="515.4" x2="756.0" y2="515.4" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="466.1" width="218" height="93.0" fill="#fff"/>
+<rect class="hd" x="278.0" y="466.1" width="218" height="20" fill="#dcecdc"/>
+<text class="tn" x="284.0" y="480.1">etapa_producao</text>
+<text class="kk" x="284.0" y="496.1">PK</text>
+<text class="cn" x="304.0" y="496.1">id_etapa</text>
+<text class="ct" x="490.0" y="496.1" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="509.7">UK</text>
+<text class="cn" x="304.0" y="509.7">nome</text>
+<text class="ct" x="490.0" y="509.7" text-anchor="end">VC(30)</text>
+<text class="ct" x="298.5" y="509.7">*</text>
+<text class="kk" x="284.0" y="523.3">UK</text>
+<text class="cn" x="304.0" y="523.3">ordem_sequencia</text>
+<text class="ct" x="490.0" y="523.3" text-anchor="end">SINT</text>
+<text class="ct" x="298.5" y="523.3">*</text>
+<text class="cn" x="304.0" y="536.9">duracao_tipica_h</text>
+<text class="ct" x="490.0" y="536.9" text-anchor="end">DEC(6,2)</text>
+<text class="cn" x="304.0" y="550.5">descricao</text>
+<text class="ct" x="490.0" y="550.5" text-anchor="end">VC(200)</text>
+<line x1="278.0" y1="486.1" x2="496.0" y2="486.1" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="579.1" width="218" height="79.4" fill="#fff"/>
+<rect class="hd" x="278.0" y="579.1" width="218" height="20" fill="#dcecdc"/>
+<text class="tn" x="284.0" y="593.1">turno</text>
+<text class="kk" x="284.0" y="609.1">PK</text>
+<text class="cn" x="304.0" y="609.1">id_turno</text>
+<text class="ct" x="490.0" y="609.1" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="622.7">UK</text>
+<text class="cn" x="304.0" y="622.7">nome</text>
+<text class="ct" x="490.0" y="622.7" text-anchor="end">VC(20)</text>
+<text class="ct" x="298.5" y="622.7">*</text>
+<text class="cn" x="304.0" y="636.3">hora_inicio</text>
+<text class="ct" x="490.0" y="636.3" text-anchor="end">TIME</text>
+<text class="ct" x="298.5" y="636.3">*</text>
+<text class="cn" x="304.0" y="649.9">hora_fim</text>
+<text class="ct" x="490.0" y="649.9" text-anchor="end">TIME</text>
+<text class="ct" x="298.5" y="649.9">*</text>
+<line x1="278.0" y1="599.1" x2="496.0" y2="599.1" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="461.4" width="218" height="133.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="461.4" width="218" height="20" fill="#dcecdc"/>
+<text class="tn" x="24.0" y="475.4">receita</text>
+<text class="kk" x="24.0" y="491.4">PK</text>
+<text class="cn" x="44.0" y="491.4">id_receita</text>
+<text class="ct" x="230.0" y="491.4" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="505.0">UK</text>
+<text class="cn" x="44.0" y="505.0">cod_receita</text>
+<text class="ct" x="230.0" y="505.0" text-anchor="end">VC(15)</text>
+<text class="ct" x="38.5" y="505.0">*</text>
+<text class="cn" x="44.0" y="518.6">nome</text>
+<text class="ct" x="230.0" y="518.6" text-anchor="end">VC(80)</text>
+<text class="ct" x="38.5" y="518.6">*</text>
+<text class="cn" x="44.0" y="532.2">estilo</text>
+<text class="ct" x="230.0" y="532.2" text-anchor="end">VC(40)</text>
+<text class="cn" x="44.0" y="545.8">densidade_inicial_plato</text>
+<text class="ct" x="230.0" y="545.8" text-anchor="end">DEC(5,2)</text>
+<text class="cn" x="44.0" y="559.4">teor_alcoolico_pct</text>
+<text class="ct" x="230.0" y="559.4" text-anchor="end">DEC(4,2)</text>
+<text class="cn" x="44.0" y="573.0">atenuacao_alvo_pct</text>
+<text class="ct" x="230.0" y="573.0" text-anchor="end">DEC(5,2)</text>
+<text class="cn" x="44.0" y="586.6">ativa</text>
+<text class="ct" x="230.0" y="586.6" text-anchor="end">BOOL</text>
+<text class="ct" x="38.5" y="586.6">*</text>
+<line x1="18.0" y1="481.4" x2="236.0" y2="481.4" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="615.2" width="218" height="79.4" fill="#fff"/>
+<rect class="hd" x="18.0" y="615.2" width="218" height="20" fill="#dcecdc"/>
+<text class="tn" x="24.0" y="629.2">status_lote</text>
+<text class="kk" x="24.0" y="645.2">PK</text>
+<text class="cn" x="44.0" y="645.2">id_status_lote</text>
+<text class="ct" x="230.0" y="645.2" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="658.8">UK</text>
+<text class="cn" x="44.0" y="658.8">nome</text>
+<text class="ct" x="230.0" y="658.8" text-anchor="end">VC(20)</text>
+<text class="ct" x="38.5" y="658.8">*</text>
+<text class="cn" x="44.0" y="672.4">descricao</text>
+<text class="ct" x="230.0" y="672.4" text-anchor="end">VC(200)</text>
+<text class="cn" x="44.0" y="686.0">bloqueia_expedicao</text>
+<text class="ct" x="230.0" y="686.0" text-anchor="end">BOOL</text>
+<text class="ct" x="38.5" y="686.0">*</text>
+<line x1="18.0" y1="635.2" x2="236.0" y2="635.2" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="538.0" y="328.0" width="218" height="147.4" fill="#fff"/>
+<rect class="hd" x="538.0" y="328.0" width="218" height="20" fill="#dcecdc"/>
+<text class="tn" x="544.0" y="342.0">lote</text>
+<text class="kk" x="544.0" y="358.0">PK</text>
+<text class="cn" x="564.0" y="358.0">id_lote</text>
+<text class="ct" x="750.0" y="358.0" text-anchor="end">INT</text>
+<text class="kk" x="544.0" y="371.6">UK</text>
+<text class="cn" x="564.0" y="371.6">cod_lote</text>
+<text class="ct" x="750.0" y="371.6" text-anchor="end">VC(20)</text>
+<text class="ct" x="558.5" y="371.6">*</text>
+<text class="kk" x="544.0" y="385.2">FK</text>
+<text class="cn" x="564.0" y="385.2">id_receita</text>
+<text class="ct" x="750.0" y="385.2" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="385.2">*</text>
+<text class="kk" x="544.0" y="398.8">FK</text>
+<text class="cn" x="564.0" y="398.8">id_linha</text>
+<text class="ct" x="750.0" y="398.8" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="398.8">*</text>
+<text class="kk" x="544.0" y="412.4">FK</text>
+<text class="cn" x="564.0" y="412.4">id_status_lote</text>
+<text class="ct" x="750.0" y="412.4" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="412.4">*</text>
+<text class="cn" x="564.0" y="426.0">data_inicio</text>
+<text class="ct" x="750.0" y="426.0" text-anchor="end">DATETIME</text>
+<text class="ct" x="558.5" y="426.0">*</text>
+<text class="cn" x="564.0" y="439.6">data_fim</text>
+<text class="ct" x="750.0" y="439.6" text-anchor="end">DATETIME</text>
+<text class="cn" x="564.0" y="453.2">volume_planejado_hl</text>
+<text class="ct" x="750.0" y="453.2" text-anchor="end">DEC(10,2)</text>
+<text class="cn" x="564.0" y="466.8">volume_produzido_hl</text>
+<text class="ct" x="750.0" y="466.8" text-anchor="end">DEC(10,2)</text>
+<line x1="538.0" y1="348.0" x2="756.0" y2="348.0" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="798.0" y="251.1" width="218" height="174.6" fill="#fff"/>
+<rect class="hd" x="798.0" y="251.1" width="218" height="20" fill="#fbe7cd"/>
+<text class="tn" x="804.0" y="265.1">leitura</text>
+<text class="kk" x="804.0" y="281.1">PK</text>
+<text class="cn" x="824.0" y="281.1">id_leitura</text>
+<text class="ct" x="1010.0" y="281.1" text-anchor="end">BIGINT</text>
+<text class="kk" x="804.0" y="294.7">UK</text>
+<text class="cn" x="824.0" y="294.7">id_registro_origem</text>
+<text class="ct" x="1010.0" y="294.7" text-anchor="end">INT</text>
+<text class="kk" x="804.0" y="308.3">FK</text>
+<text class="cn" x="824.0" y="308.3">id_lote</text>
+<text class="ct" x="1010.0" y="308.3" text-anchor="end">INT</text>
+<text class="kk" x="804.0" y="321.9">FK</text>
+<text class="cn" x="824.0" y="321.9">id_equipamento</text>
+<text class="ct" x="1010.0" y="321.9" text-anchor="end">INT</text>
+<text class="kk" x="804.0" y="335.5">FK</text>
+<text class="cn" x="824.0" y="335.5">id_etapa</text>
+<text class="ct" x="1010.0" y="335.5" text-anchor="end">INT</text>
+<text class="ct" x="818.5" y="335.5">*</text>
+<text class="kk" x="804.0" y="349.1">FK</text>
+<text class="cn" x="824.0" y="349.1">id_turno</text>
+<text class="ct" x="1010.0" y="349.1" text-anchor="end">INT</text>
+<text class="ct" x="818.5" y="349.1">*</text>
+<text class="kk" x="804.0" y="362.7">FK</text>
+<text class="cn" x="824.0" y="362.7">id_status_lote</text>
+<text class="ct" x="1010.0" y="362.7" text-anchor="end">INT</text>
+<text class="ct" x="818.5" y="362.7">*</text>
+<text class="cn" x="824.0" y="376.3">data_hora</text>
+<text class="ct" x="1010.0" y="376.3" text-anchor="end">DATETIME</text>
+<text class="ct" x="818.5" y="376.3">*</text>
+<text class="cn" x="824.0" y="389.9">tempo_processo_h</text>
+<text class="ct" x="1010.0" y="389.9" text-anchor="end">DEC(7,2)</text>
+<text class="cn" x="824.0" y="403.5">atenuacao_pct</text>
+<text class="ct" x="1010.0" y="403.5" text-anchor="end">DEC(5,2)</text>
+<text class="cn" x="824.0" y="417.1">conformidade_pct</text>
+<text class="ct" x="1010.0" y="417.1" text-anchor="end">DEC(5,2)</text>
+<line x1="798.0" y1="271.1" x2="1016.0" y2="271.1" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="353.1" width="218" height="93.0" fill="#fff"/>
+<rect class="hd" x="278.0" y="353.1" width="218" height="20" fill="#fbe7cd"/>
+<text class="tn" x="284.0" y="367.1">variavel_processo</text>
+<text class="kk" x="284.0" y="383.1">PK</text>
+<text class="cn" x="304.0" y="383.1">id_variavel</text>
+<text class="ct" x="490.0" y="383.1" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="396.7">UK</text>
+<text class="cn" x="304.0" y="396.7">cod_variavel</text>
+<text class="ct" x="490.0" y="396.7" text-anchor="end">VC(15)</text>
+<text class="ct" x="298.5" y="396.7">*</text>
+<text class="cn" x="304.0" y="410.3">nome</text>
+<text class="ct" x="490.0" y="410.3" text-anchor="end">VC(60)</text>
+<text class="ct" x="298.5" y="410.3">*</text>
+<text class="cn" x="304.0" y="423.9">unidade</text>
+<text class="ct" x="490.0" y="423.9" text-anchor="end">VC(15)</text>
+<text class="ct" x="298.5" y="423.9">*</text>
+<text class="cn" x="304.0" y="437.5">casas_decimais</text>
+<text class="ct" x="490.0" y="437.5" text-anchor="end">SINT</text>
+<text class="ct" x="298.5" y="437.5">*</text>
+<line x1="278.0" y1="373.1" x2="496.0" y2="373.1" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="1058.0" y="375.6" width="218" height="79.4" fill="#fff"/>
+<rect class="hd" x="1058.0" y="375.6" width="218" height="20" fill="#fbe7cd"/>
+<text class="tn" x="1064.0" y="389.6">medicao</text>
+<text class="kk" x="1064.0" y="405.6">PK</text>
+<text class="cn" x="1084.0" y="405.6">id_medicao</text>
+<text class="ct" x="1270.0" y="405.6" text-anchor="end">BIGINT</text>
+<text class="kk" x="1064.0" y="419.2">FK</text>
+<text class="cn" x="1084.0" y="419.2">id_leitura</text>
+<text class="ct" x="1270.0" y="419.2" text-anchor="end">BIGINT</text>
+<text class="ct" x="1078.5" y="419.2">*</text>
+<text class="kk" x="1064.0" y="432.8">FK</text>
+<text class="cn" x="1084.0" y="432.8">id_variavel</text>
+<text class="ct" x="1270.0" y="432.8" text-anchor="end">INT</text>
+<text class="ct" x="1078.5" y="432.8">*</text>
+<text class="cn" x="1084.0" y="446.4">valor</text>
+<text class="ct" x="1270.0" y="446.4" text-anchor="end">DEC(12,4)</text>
+<text class="ct" x="1078.5" y="446.4">*</text>
+<line x1="1058.0" y1="395.6" x2="1276.0" y2="395.6" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="538.0" y="676.4" width="218" height="120.2" fill="#fff"/>
+<rect class="hd" x="538.0" y="676.4" width="218" height="20" fill="#fbe7cd"/>
+<text class="tn" x="544.0" y="690.4">limite_variavel</text>
+<text class="kk" x="544.0" y="706.4">PK</text>
+<text class="cn" x="564.0" y="706.4">id_limite</text>
+<text class="ct" x="750.0" y="706.4" text-anchor="end">INT</text>
+<text class="kk" x="544.0" y="720.0">FK</text>
+<text class="cn" x="564.0" y="720.0">id_variavel</text>
+<text class="ct" x="750.0" y="720.0" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="720.0">*</text>
+<text class="kk" x="544.0" y="733.6">FK</text>
+<text class="cn" x="564.0" y="733.6">id_etapa</text>
+<text class="ct" x="750.0" y="733.6" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="733.6">*</text>
+<text class="cn" x="564.0" y="747.2">limite_min</text>
+<text class="ct" x="750.0" y="747.2" text-anchor="end">DEC(12,4)</text>
+<text class="cn" x="564.0" y="760.8">limite_max</text>
+<text class="ct" x="750.0" y="760.8" text-anchor="end">DEC(12,4)</text>
+<text class="cn" x="564.0" y="774.4">alerta_min</text>
+<text class="ct" x="750.0" y="774.4" text-anchor="end">DEC(12,4)</text>
+<text class="cn" x="564.0" y="788.0">alerta_max</text>
+<text class="ct" x="750.0" y="788.0" text-anchor="end">DEC(12,4)</text>
+<line x1="538.0" y1="696.4" x2="756.0" y2="696.4" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="714.6" width="218" height="65.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="714.6" width="218" height="20" fill="#f2dce6"/>
+<text class="tn" x="24.0" y="728.6">tipo_parada</text>
+<text class="kk" x="24.0" y="744.6">PK</text>
+<text class="cn" x="44.0" y="744.6">id_tipo_parada</text>
+<text class="ct" x="230.0" y="744.6" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="758.2">UK</text>
+<text class="cn" x="44.0" y="758.2">nome</text>
+<text class="ct" x="230.0" y="758.2" text-anchor="end">VC(40)</text>
+<text class="ct" x="38.5" y="758.2">*</text>
+<text class="cn" x="44.0" y="771.8">impacta_disponibilidade</text>
+<text class="ct" x="230.0" y="771.8" text-anchor="end">BOOL</text>
+<text class="ct" x="38.5" y="771.8">*</text>
+<line x1="18.0" y1="734.6" x2="236.0" y2="734.6" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="678.5" width="218" height="93.0" fill="#fff"/>
+<rect class="hd" x="278.0" y="678.5" width="218" height="20" fill="#f2dce6"/>
+<text class="tn" x="284.0" y="692.5">causa_parada</text>
+<text class="kk" x="284.0" y="708.5">PK</text>
+<text class="cn" x="304.0" y="708.5">id_causa</text>
+<text class="ct" x="490.0" y="708.5" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="722.1">FK</text>
+<text class="cn" x="304.0" y="722.1">id_tipo_parada</text>
+<text class="ct" x="490.0" y="722.1" text-anchor="end">INT</text>
+<text class="ct" x="298.5" y="722.1">*</text>
+<text class="kk" x="284.0" y="735.7">UK</text>
+<text class="cn" x="304.0" y="735.7">cod_causa</text>
+<text class="ct" x="490.0" y="735.7" text-anchor="end">VC(15)</text>
+<text class="ct" x="298.5" y="735.7">*</text>
+<text class="cn" x="304.0" y="749.3">descricao</text>
+<text class="ct" x="490.0" y="749.3" text-anchor="end">VC(120)</text>
+<text class="ct" x="298.5" y="749.3">*</text>
+<text class="cn" x="304.0" y="762.9">categoria</text>
+<text class="ct" x="490.0" y="762.9" text-anchor="end">VC(40)</text>
+<line x1="278.0" y1="698.5" x2="496.0" y2="698.5" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="798.0" y="445.7" width="218" height="133.8" fill="#fff"/>
+<rect class="hd" x="798.0" y="445.7" width="218" height="20" fill="#f2dce6"/>
+<text class="tn" x="804.0" y="459.7">parada</text>
+<text class="kk" x="804.0" y="475.7">PK</text>
+<text class="cn" x="824.0" y="475.7">id_parada</text>
+<text class="ct" x="1010.0" y="475.7" text-anchor="end">BIGINT</text>
+<text class="kk" x="804.0" y="489.3">FK</text>
+<text class="cn" x="824.0" y="489.3">id_equipamento</text>
+<text class="ct" x="1010.0" y="489.3" text-anchor="end">INT</text>
+<text class="ct" x="818.5" y="489.3">*</text>
+<text class="kk" x="804.0" y="502.9">FK</text>
+<text class="cn" x="824.0" y="502.9">id_causa</text>
+<text class="ct" x="1010.0" y="502.9" text-anchor="end">INT</text>
+<text class="ct" x="818.5" y="502.9">*</text>
+<text class="kk" x="804.0" y="516.5">FK</text>
+<text class="cn" x="824.0" y="516.5">id_turno</text>
+<text class="ct" x="1010.0" y="516.5" text-anchor="end">INT</text>
+<text class="cn" x="824.0" y="530.1">data_hora_inicio</text>
+<text class="ct" x="1010.0" y="530.1" text-anchor="end">DATETIME</text>
+<text class="ct" x="818.5" y="530.1">*</text>
+<text class="cn" x="824.0" y="543.7">data_hora_fim</text>
+<text class="ct" x="1010.0" y="543.7" text-anchor="end">DATETIME</text>
+<text class="cn" x="824.0" y="557.3">duracao_min</text>
+<text class="ct" x="1010.0" y="557.3" text-anchor="end">INT</text>
+<text class="cn" x="824.0" y="570.9">observacao</text>
+<text class="ct" x="1010.0" y="570.9" text-anchor="end">VC(255)</text>
+<line x1="798.0" y1="465.7" x2="1016.0" y2="465.7" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="289.8" width="218" height="65.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="289.8" width="218" height="20" fill="#d8e8ec"/>
+<text class="tn" x="24.0" y="303.8">tipo_utilidade</text>
+<text class="kk" x="24.0" y="319.8">PK</text>
+<text class="cn" x="44.0" y="319.8">id_tipo_utilidade</text>
+<text class="ct" x="230.0" y="319.8" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="333.4">UK</text>
+<text class="cn" x="44.0" y="333.4">nome</text>
+<text class="ct" x="230.0" y="333.4" text-anchor="end">VC(40)</text>
+<text class="ct" x="38.5" y="333.4">*</text>
+<text class="cn" x="44.0" y="347.0">unidade</text>
+<text class="ct" x="230.0" y="347.0" text-anchor="end">VC(15)</text>
+<text class="ct" x="38.5" y="347.0">*</text>
+<line x1="18.0" y1="309.8" x2="236.0" y2="309.8" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="538.0" y="34.0" width="218" height="106.6" fill="#fff"/>
+<rect class="hd" x="538.0" y="34.0" width="218" height="20" fill="#d8e8ec"/>
+<text class="tn" x="544.0" y="48.0">consumo_utilidade</text>
+<text class="kk" x="544.0" y="64.0">PK</text>
+<text class="cn" x="564.0" y="64.0">id_consumo</text>
+<text class="ct" x="750.0" y="64.0" text-anchor="end">BIGINT</text>
+<text class="kk" x="544.0" y="77.6">FK</text>
+<text class="cn" x="564.0" y="77.6">id_planta</text>
+<text class="ct" x="750.0" y="77.6" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="77.6">*</text>
+<text class="kk" x="544.0" y="91.2">FK</text>
+<text class="cn" x="564.0" y="91.2">id_tipo_utilidade</text>
+<text class="ct" x="750.0" y="91.2" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="91.2">*</text>
+<text class="cn" x="564.0" y="104.8">data_referencia</text>
+<text class="ct" x="750.0" y="104.8" text-anchor="end">DATE</text>
+<text class="ct" x="558.5" y="104.8">*</text>
+<text class="cn" x="564.0" y="118.4">quantidade</text>
+<text class="ct" x="750.0" y="118.4" text-anchor="end">DEC(14,3)</text>
+<text class="ct" x="558.5" y="118.4">*</text>
+<text class="cn" x="564.0" y="132.0">volume_produzido_hl</text>
+<text class="ct" x="750.0" y="132.0" text-anchor="end">DEC(12,2)</text>
+<line x1="538.0" y1="54.0" x2="756.0" y2="54.0" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="538.0" y="160.6" width="218" height="147.4" fill="#fff"/>
+<rect class="hd" x="538.0" y="160.6" width="218" height="20" fill="#e6dcf2"/>
+<text class="tn" x="544.0" y="174.6">apontamento_producao</text>
+<text class="kk" x="544.0" y="190.6">PK</text>
+<text class="cn" x="564.0" y="190.6">id_apontamento</text>
+<text class="ct" x="750.0" y="190.6" text-anchor="end">BIGINT</text>
+<text class="kk" x="544.0" y="204.2">FK</text>
+<text class="cn" x="564.0" y="204.2">id_linha</text>
+<text class="ct" x="750.0" y="204.2" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="204.2">*</text>
+<text class="kk" x="544.0" y="217.8">FK</text>
+<text class="cn" x="564.0" y="217.8">id_turno</text>
+<text class="ct" x="750.0" y="217.8" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="217.8">*</text>
+<text class="cn" x="564.0" y="231.4">data_referencia</text>
+<text class="ct" x="750.0" y="231.4" text-anchor="end">DATE</text>
+<text class="ct" x="558.5" y="231.4">*</text>
+<text class="cn" x="564.0" y="245.0">tempo_programado_min</text>
+<text class="ct" x="750.0" y="245.0" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="245.0">*</text>
+<text class="cn" x="564.0" y="258.6">tempo_parada_min</text>
+<text class="ct" x="750.0" y="258.6" text-anchor="end">INT</text>
+<text class="ct" x="558.5" y="258.6">*</text>
+<text class="cn" x="564.0" y="272.2">capacidade_teorica_hl_h</text>
+<text class="ct" x="750.0" y="272.2" text-anchor="end">DEC(10,2)</text>
+<text class="cn" x="564.0" y="285.8">volume_produzido_hl</text>
+<text class="ct" x="750.0" y="285.8" text-anchor="end">DEC(12,2)</text>
+<text class="ct" x="558.5" y="285.8">*</text>
+<text class="cn" x="564.0" y="299.4">volume_aprovado_hl</text>
+<text class="ct" x="750.0" y="299.4" text-anchor="end">DEC(12,2)</text>
+<text class="ct" x="558.5" y="299.4">*</text>
+<line x1="538.0" y1="180.6" x2="756.0" y2="180.6" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="18.0" y="50.2" width="218" height="65.8" fill="#fff"/>
+<rect class="hd" x="18.0" y="50.2" width="218" height="20" fill="#e2e2e2"/>
+<text class="tn" x="24.0" y="64.2">perfil</text>
+<text class="kk" x="24.0" y="80.2">PK</text>
+<text class="cn" x="44.0" y="80.2">id_perfil</text>
+<text class="ct" x="230.0" y="80.2" text-anchor="end">INT</text>
+<text class="kk" x="24.0" y="93.8">UK</text>
+<text class="cn" x="44.0" y="93.8">nome</text>
+<text class="ct" x="230.0" y="93.8" text-anchor="end">VC(30)</text>
+<text class="ct" x="38.5" y="93.8">*</text>
+<text class="cn" x="44.0" y="107.4">descricao</text>
+<text class="ct" x="230.0" y="107.4" text-anchor="end">VC(200)</text>
+<line x1="18.0" y1="70.2" x2="236.0" y2="70.2" stroke="#000" stroke-width="1"/>
+<rect class="bx" x="278.0" y="59.1" width="218" height="147.4" fill="#fff"/>
+<rect class="hd" x="278.0" y="59.1" width="218" height="20" fill="#e2e2e2"/>
+<text class="tn" x="284.0" y="73.1">usuario</text>
+<text class="kk" x="284.0" y="89.1">PK</text>
+<text class="cn" x="304.0" y="89.1">id_usuario</text>
+<text class="ct" x="490.0" y="89.1" text-anchor="end">INT</text>
+<text class="kk" x="284.0" y="102.7">FK</text>
+<text class="cn" x="304.0" y="102.7">id_perfil</text>
+<text class="ct" x="490.0" y="102.7" text-anchor="end">INT</text>
+<text class="ct" x="298.5" y="102.7">*</text>
+<text class="kk" x="284.0" y="116.3">FK</text>
+<text class="cn" x="304.0" y="116.3">id_planta</text>
+<text class="ct" x="490.0" y="116.3" text-anchor="end">INT</text>
+<text class="cn" x="304.0" y="129.9">nome</text>
+<text class="ct" x="490.0" y="129.9" text-anchor="end">VC(100)</text>
+<text class="ct" x="298.5" y="129.9">*</text>
+<text class="kk" x="284.0" y="143.5">UK</text>
+<text class="cn" x="304.0" y="143.5">email</text>
+<text class="ct" x="490.0" y="143.5" text-anchor="end">VC(120)</text>
+<text class="ct" x="298.5" y="143.5">*</text>
+<text class="cn" x="304.0" y="157.1">senha_hash</text>
+<text class="ct" x="490.0" y="157.1" text-anchor="end">VC(72)</text>
+<text class="ct" x="298.5" y="157.1">*</text>
+<text class="cn" x="304.0" y="170.7">ativo</text>
+<text class="ct" x="490.0" y="170.7" text-anchor="end">BOOL</text>
+<text class="ct" x="298.5" y="170.7">*</text>
+<text class="cn" x="304.0" y="184.3">data_criacao</text>
+<text class="ct" x="490.0" y="184.3" text-anchor="end">DATETIME</text>
+<text class="ct" x="298.5" y="184.3">*</text>
+<text class="cn" x="304.0" y="197.9">ultimo_acesso</text>
+<text class="ct" x="490.0" y="197.9" text-anchor="end">DATETIME</text>
+<line x1="278.0" y1="79.1" x2="496.0" y2="79.1" stroke="#000" stroke-width="1"/>
+<text class="lgb" x="18" y="818.6">Legenda:</text>
+<rect x="74.0" y="810.6" width="11" height="9" fill="#dce6f4" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="89.0" y="818.6">Estrutura Industrial</text>
+<rect x="212.0" y="810.6" width="11" height="9" fill="#dcecdc" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="227.0" y="818.6">Produção</text>
+<rect x="285.8" y="810.6" width="11" height="9" fill="#fbe7cd" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="300.8" y="818.6">Processo e Medição</text>
+<rect x="413.1" y="810.6" width="11" height="9" fill="#f2dce6" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="428.1" y="818.6">Manutenção e Paradas</text>
+<rect x="551.1" y="810.6" width="11" height="9" fill="#d8e8ec" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="566.1" y="818.6">Utilidades</text>
+<rect x="635.6" y="810.6" width="11" height="9" fill="#e6dcf2" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="650.6" y="818.6">Desempenho (OEE)</text>
+<rect x="752.2" y="810.6" width="11" height="9" fill="#e2e2e2" stroke="#000" stroke-width="0.8"/>
+<text class="lg" x="767.2" y="818.6">Segurança e Acesso</text>
+<text class="lg" x="18" y="832.6">PK chave primária &#183; FK chave estrangeira &#183; UK chave única &#183; * campo obrigatório (NOT NULL) &#183; pé de galinha no lado N, barra no lado 1</text>
+</svg></div>
+      <figcaption>Figura 2 &ndash; Diagrama Entidade-Relacionamento do banco de dados BrewSight (21 tabelas, 25 chaves estrangeiras).</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <h3>6.1 Convenções adotadas</h3>
+    <ul>
+      <li>Nomes de tabelas e colunas em <strong>minúsculas, no singular</strong>, com separação por sublinhado.</li>
+      <li>Chave primária sempre <strong>simples e artificial</strong>, no formato <code>id_&lt;tabela&gt;</code>, com
+      auto-incremento. Chaves naturais (códigos) são preservadas como chaves únicas, e não como primárias, para que
+      uma eventual renomeação de código não se propague pelas chaves estrangeiras.</li>
+      <li>Chaves estrangeiras repetem o nome da chave primária referenciada, o que torna as junções legíveis.</li>
+      <li>Sufixos indicam unidade sempre que aplicável: <code>_hl</code> (hectolitros), <code>_min</code> (minutos),
+      <code>_h</code> (horas), <code>_pct</code> (percentual), <code>_c</code> (graus Celsius),
+      <code>_bar</code>, <code>_ppm</code>.</li>
+      <li>Tabelas de apoio com poucos valores fixos usam o prefixo <code>tipo_</code> ou o nome
+      <code>status_</code>.</li>
+    </ul>
+
+    <h3>6.2 Integridade e desempenho</h3>
+    <p>O esquema implementa <strong>25 chaves estrangeiras</strong> e <strong>21 restrições de verificação</strong>
+    (<code>CHECK</code>), que codificam no banco as regras de negócio da seção 5.4 &mdash; percentuais confinados a
+    0&ndash;100, datas de fim não anteriores às de início, durações não negativas e volume aprovado limitado ao
+    produzido. A política padrão é <code>ON DELETE RESTRICT</code>; a única exceção é <code>medicao</code>, que segue
+    <code>ON DELETE CASCADE</code> por ser parte dependente de <code>leitura</code>.</p>
+    <p>Para atender ao RNF-01 (95% das requisições em até 2&nbsp;s), foram previstos índices sobre
+    <code>leitura.data_hora</code>, sobre o par <code>(id_etapa, data_hora)</code> &mdash; que cobre o padrão de
+    consulta mais frequente do dashboard, filtro por período combinado com etapa &mdash; e sobre as chaves
+    estrangeiras de maior cardinalidade.</p>
+    <p>O esquema completo está no arquivo <code>schema.sql</code>, descrito no Apêndice A.</p>
+  </section>
+
+
+  <section id="s7">
+    <h2>7. Dicionário de dados</h2>
+    <p>O dicionário descreve as <strong>21 tabelas e 130 colunas</strong> do modelo. Para cada coluna são indicados
+    tipo, obrigatoriedade, função como chave, descrição, domínio ou regra de validação e, na última coluna, a
+    <strong>origem do dado</strong>, segundo a convenção abaixo.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:60px">Origem</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td class="c"><span class="orig o-CSV">CSV</span></td><td>Carregada do dataset tratado <code>06_qualidade_cerveja_pilsen_industrial_tratado.csv</code>.</td></tr>
+        <tr><td class="c"><span class="orig o-CAD">CAD</span></td><td>Preenchida por cadastro na aplicação, conforme o RF-13.</td></tr>
+        <tr><td class="c"><span class="orig o-DER">DER</span></td><td>Derivada ou calculada na carga, a partir de outros campos.</td></tr>
+        <tr><td class="c"><span class="orig o-COMP">COMP</span></td><td>Depende de carga complementar, ainda não disponível (seção 4.3).</td></tr>
+        <tr><td class="c"><span class="orig o-SIS">SIS</span></td><td>Gerada pelo próprio sistema ou pelo SGBD (chaves, hash, marcas de tempo).</td></tr>
+      </tbody>
+    </table></div>
+
+<h3>7.1 Módulo: Estrutura Industrial</h3>
+<p class="tab-tit">Tabela <code>planta</code></p>
+<p style="font-size:13px;margin-bottom:6px">Unidade fabril da Cervejaria Steinbach S.A. Três registros na carga inicial: São Caetano do Sul/SP, Jundiaí/SP e Ponta Grossa/PR.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_planta</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da planta.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>cod_planta</code></td><td class="n">VARCHAR(10)</td><td class="c">Não</td><td class="c">UK</td><td>Código curto usado na interface e nos filtros.</td><td>Ex.: SCS, JUN, PTG.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(80)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome da unidade fabril.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>cidade</code></td><td class="n">VARCHAR(60)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Município da planta.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>uf</code></td><td class="n">CHAR(2)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Unidade federativa.</td><td>Sigla de 2 letras.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>capacidade_anual_hl</code></td><td class="n">DECIMAL(12,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Capacidade nominal de produção por ano.</td><td>&gt; 0, em hectolitros.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>data_inicio_operacao</code></td><td class="n">DATE</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Data de início de operação da planta.</td><td>&le; data atual.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>ativa</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se a planta está em operação.</td><td>Padrão TRUE.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>linha_producao</code></p>
+<p style="font-size:13px;margin-bottom:6px">Linha de produção dentro de uma planta. Uma planta possui uma ou mais linhas.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_linha</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da linha.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_planta</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Planta à qual a linha pertence.</td><td>FK &rarr; planta.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>cod_linha</code></td><td class="n">VARCHAR(10)</td><td class="c">Não</td><td class="c">UK</td><td>Código da linha, único dentro da planta.</td><td>UK composta com id_planta.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(80)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome da linha de produção.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>capacidade_hl_dia</code></td><td class="n">DECIMAL(10,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Capacidade nominal diária da linha.</td><td>&gt; 0, em hectolitros/dia.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>ativa</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se a linha está em operação.</td><td>Padrão TRUE.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>tipo_equipamento</code></p>
+<p style="font-size:13px;margin-bottom:6px">Classificação dos equipamentos, usada para agrupar indicadores por tipo de ativo.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_tipo_equipamento</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do tipo.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(60)</td><td class="c">Não</td><td class="c">UK</td><td>Nome do tipo de equipamento.</td><td>Ex.: Panela de brassagem, Tanque de fermentação, Tanque de maturação, Enchedora.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>descricao</code></td><td class="n">VARCHAR(200)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Descrição do tipo.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>equipamento</code></p>
+<p style="font-size:13px;margin-bottom:6px">Ativo industrial instalado em uma linha. Origem das leituras de processo e destino das paradas.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_equipamento</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do equipamento.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_linha</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Linha onde o equipamento está instalado.</td><td>FK &rarr; linha_producao.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_tipo_equipamento</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Tipo do equipamento.</td><td>FK &rarr; tipo_equipamento.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>cod_equipamento</code></td><td class="n">VARCHAR(20)</td><td class="c">Não</td><td class="c">UK</td><td>Tag do equipamento (padrão de instrumentação).</td><td>Ex.: FER-TQ-04.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(80)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome do equipamento.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>fabricante</code></td><td class="n">VARCHAR(60)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Fabricante do ativo.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>modelo</code></td><td class="n">VARCHAR(60)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Modelo do ativo.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>ano_instalacao</code></td><td class="n">SMALLINT</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Ano de instalação.</td><td>Entre 1950 e o ano corrente.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>capacidade_hl</code></td><td class="n">DECIMAL(10,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Capacidade do equipamento.</td><td>&gt; 0, em hectolitros.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>situacao</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Situação operacional atual.</td><td>Operando, Parado, Manutencao, Inativo.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<h3>7.2 Módulo: Produção</h3>
+<p class="tab-tit">Tabela <code>etapa_producao</code></p>
+<p style="font-size:13px;margin-bottom:6px">Etapa do processo cervejeiro. Carregada a partir dos valores distintos da coluna <code>etapa_producao</code> do dataset tratado. &mdash; <strong>1 de 5 colunas vêm do dataset</strong></p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_etapa</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da etapa.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(30)</td><td class="c">Não</td><td class="c">UK</td><td>Nome da etapa.</td><td>Brassagem, Fermentacao, Maturacao, Envase.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>ordem_sequencia</code></td><td class="n">SMALLINT</td><td class="c">Não</td><td class="c">UK</td><td>Posição da etapa no fluxo produtivo.</td><td>1 a 4, sem repetição.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>duracao_tipica_h</code></td><td class="n">DECIMAL(6,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Duração típica observada no dataset.</td><td>Mediana de tempo_processo_h por etapa.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>descricao</code></td><td class="n">VARCHAR(200)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Descrição da etapa.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>turno</code></p>
+<p style="font-size:13px;margin-bottom:6px">Turno de trabalho. Carregado a partir dos valores distintos da coluna <code>turno</code> do dataset tratado. &mdash; <strong>1 de 4 colunas vêm do dataset</strong></p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_turno</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do turno.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(20)</td><td class="c">Não</td><td class="c">UK</td><td>Nome do turno.</td><td>Manha, Tarde, Noite.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>hora_inicio</code></td><td class="n">TIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Hora de início do turno.</td><td>Formato HH:MM.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>hora_fim</code></td><td class="n">TIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Hora de término do turno.</td><td>Formato HH:MM.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>receita</code></p>
+<p style="font-size:13px;margin-bottom:6px">Especificação do produto a ser fabricado. Define os alvos usados para avaliar o lote.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_receita</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da receita.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>cod_receita</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">UK</td><td>Código da receita.</td><td>Ex.: PIL-STD.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(80)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome comercial do produto.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>estilo</code></td><td class="n">VARCHAR(40)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Estilo cervejeiro.</td><td>Ex.: Pilsen.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>densidade_inicial_plato</code></td><td class="n">DECIMAL(5,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Densidade inicial alvo do mosto.</td><td>&gt; 0, em °Plato.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>teor_alcoolico_pct</code></td><td class="n">DECIMAL(4,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Teor alcoólico alvo.</td><td>0 a 20 (% v/v).</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>atenuacao_alvo_pct</code></td><td class="n">DECIMAL(5,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Atenuação aparente alvo.</td><td>0 a 100 (%).</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>ativa</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se a receita está em uso.</td><td>Padrão TRUE.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>status_lote</code></p>
+<p style="font-size:13px;margin-bottom:6px">Situação de qualidade atribuída ao lote ou à leitura. Carregada dos valores distintos da coluna <code>status_lote</code>. &mdash; <strong>1 de 4 colunas vêm do dataset</strong></p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_status_lote</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do status.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(20)</td><td class="c">Não</td><td class="c">UK</td><td>Nome do status.</td><td>Aprovado, Observacao, Reprovado.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>descricao</code></td><td class="n">VARCHAR(200)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Critério de atribuição do status.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>bloqueia_expedicao</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se o status impede a liberação do produto.</td><td>TRUE para Reprovado.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>lote</code></p>
+<p style="font-size:13px;margin-bottom:6px">Batelada de produção. <strong>Não é populado pelo dataset</strong> &mdash; ver seção 4. Entra por cadastro e por carga complementar a partir do M3.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_lote</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do lote.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>cod_lote</code></td><td class="n">VARCHAR(20)</td><td class="c">Não</td><td class="c">UK</td><td>Código de rastreabilidade do lote.</td><td>Ex.: L-2026-00427.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_receita</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Receita fabricada no lote.</td><td>FK &rarr; receita.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_linha</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Linha onde o lote foi produzido.</td><td>FK &rarr; linha_producao.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_status_lote</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Situação de qualidade do lote.</td><td>FK &rarr; status_lote.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>data_inicio</code></td><td class="n">DATETIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Início da produção do lote.</td><td>&le; data_fim.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>data_fim</code></td><td class="n">DATETIME</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Término da produção. Nulo enquanto em andamento.</td><td>&ge; data_inicio.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>volume_planejado_hl</code></td><td class="n">DECIMAL(10,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Volume previsto para o lote.</td><td>&gt; 0, em hectolitros.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>volume_produzido_hl</code></td><td class="n">DECIMAL(10,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Volume efetivamente produzido.</td><td>&ge; 0, em hectolitros.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<h3>7.3 Módulo: Processo e Medição</h3>
+<p class="tab-tit">Tabela <code>leitura</code></p>
+<p style="font-size:13px;margin-bottom:6px"><strong>Tabela-fato principal.</strong> Uma linha por registro do dataset tratado (5.000 na carga inicial). Representa uma leitura de processo tomada em um instante. &mdash; <strong>8 de 11 colunas vêm do dataset</strong></p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_leitura</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da leitura.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_registro_origem</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">UK</td><td><code>id_registro</code> do dataset tratado, mantido para rastreabilidade da carga.</td><td>1 a 5000; nulo para leituras não originadas do CSV.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>id_lote</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">FK</td><td>Lote ao qual a leitura pertence.</td><td>FK &rarr; lote. <strong>Nulo na carga inicial</strong> (ver seção 4.2).</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_equipamento</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">FK</td><td>Equipamento que gerou a leitura.</td><td>FK &rarr; equipamento. <strong>Nulo na carga inicial</strong>.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_etapa</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Etapa de produção da leitura.</td><td>FK &rarr; etapa_producao.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>id_turno</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Turno em que a leitura foi tomada.</td><td>FK &rarr; turno.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>id_status_lote</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Situação de qualidade registrada na leitura.</td><td>FK &rarr; status_lote.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>data_hora</code></td><td class="n">DATETIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Instante da leitura.</td><td>Carga inicial: 01/02/2026 a 16/05/2026, passo de 30 min.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>tempo_processo_h</code></td><td class="n">DECIMAL(7,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Tempo decorrido de processo na etapa.</td><td>&ge; 0, em horas.</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>atenuacao_pct</code></td><td class="n">DECIMAL(5,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Atenuação aparente no momento da leitura.</td><td>0 a 100 (%).</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr><tr><td class="n"><code>conformidade_pct</code></td><td class="n">DECIMAL(5,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Índice de conformidade da leitura.</td><td>0 a 100 (%).</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>variavel_processo</code></p>
+<p style="font-size:13px;margin-bottom:6px">Catálogo das variáveis medidas. Permite incluir novas variáveis sem alterar o esquema (RNF-09).</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_variavel</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da variável.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>cod_variavel</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">UK</td><td>Código da variável.</td><td>TEMP, PRES, DENS, O2, PH.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(60)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome da variável de processo.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>unidade</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Unidade de medida.</td><td>°C, bar, g/mL, ppm, adimensional.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>casas_decimais</code></td><td class="n">SMALLINT</td><td class="c">Não</td><td class="c">&ndash;</td><td>Casas decimais para exibição.</td><td>0 a 4.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>medicao</code></p>
+<p style="font-size:13px;margin-bottom:6px">Valor de uma variável em uma leitura. Cinco registros por leitura na carga inicial (25.000 no total). &mdash; <strong>1 de 4 colunas vêm do dataset</strong></p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_medicao</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da medição.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_leitura</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">FK</td><td>Leitura à qual a medição pertence.</td><td>FK &rarr; leitura, ON DELETE CASCADE.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>id_variavel</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Variável medida.</td><td>FK &rarr; variavel_processo.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>valor</code></td><td class="n">DECIMAL(12,4)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Valor medido.</td><td>UK composta (id_leitura, id_variavel).</td><td class="c"><span class="orig o-CSV">CSV</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>limite_variavel</code></p>
+<p style="font-size:13px;margin-bottom:6px">Faixa operacional de cada variável por etapa. Base do RF-14 (sinalizar desvio).</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_limite</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do limite.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_variavel</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Variável à qual o limite se aplica.</td><td>FK &rarr; variavel_processo.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_etapa</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Etapa à qual o limite se aplica.</td><td>FK &rarr; etapa_producao. UK composta.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>limite_min</code></td><td class="n">DECIMAL(12,4)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Limite inferior de rejeição.</td><td>&lt; limite_max.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>limite_max</code></td><td class="n">DECIMAL(12,4)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Limite superior de rejeição.</td><td>&gt; limite_min.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>alerta_min</code></td><td class="n">DECIMAL(12,4)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Limite inferior de alerta.</td><td>&ge; limite_min.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>alerta_max</code></td><td class="n">DECIMAL(12,4)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Limite superior de alerta.</td><td>&le; limite_max.</td><td class="c"><span class="orig o-DER">DER</span></td></tr></tbody></table></div>
+<h3>7.4 Módulo: Manutenção e Paradas</h3>
+<p class="tab-tit">Tabela <code>tipo_parada</code></p>
+<p style="font-size:13px;margin-bottom:6px">Natureza da parada. Determina se o tempo é descontado da disponibilidade no cálculo do OEE.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_tipo_parada</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do tipo de parada.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(40)</td><td class="c">Não</td><td class="c">UK</td><td>Nome do tipo.</td><td>Planejada, Nao planejada.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>impacta_disponibilidade</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se a parada entra no cálculo de disponibilidade.</td><td>TRUE para não planejada.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>causa_parada</code></p>
+<p style="font-size:13px;margin-bottom:6px">Catálogo de causas. Base do gráfico de Pareto do RF-09.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_causa</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da causa.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_tipo_parada</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Tipo ao qual a causa pertence.</td><td>FK &rarr; tipo_parada.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>cod_causa</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">UK</td><td>Código da causa.</td><td>Ex.: MEC-001.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>descricao</code></td><td class="n">VARCHAR(120)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Descrição da causa.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>categoria</code></td><td class="n">VARCHAR(40)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Agrupamento da causa.</td><td>Mecânica, Elétrica, Processo, Setup, Qualidade, Logística.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>parada</code></p>
+<p style="font-size:13px;margin-bottom:6px">Ocorrência de parada em um equipamento. <strong>Não presente no dataset</strong> &mdash; carga complementar (ver seção 4.3).</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_parada</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador da parada.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_equipamento</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Equipamento parado.</td><td>FK &rarr; equipamento.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_causa</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Causa da parada.</td><td>FK &rarr; causa_parada.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_turno</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">FK</td><td>Turno em que a parada ocorreu.</td><td>FK &rarr; turno.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>data_hora_inicio</code></td><td class="n">DATETIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Início da parada.</td><td>&le; data_hora_fim.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>data_hora_fim</code></td><td class="n">DATETIME</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Fim da parada. Nulo enquanto em curso.</td><td>&ge; data_hora_inicio.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>duracao_min</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Duração em minutos.</td><td>Calculada; &ge; 0.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>observacao</code></td><td class="n">VARCHAR(255)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Observação do apontamento.</td><td>Texto livre.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr></tbody></table></div>
+<h3>7.5 Módulo: Utilidades</h3>
+<p class="tab-tit">Tabela <code>tipo_utilidade</code></p>
+<p style="font-size:13px;margin-bottom:6px">Catálogo dos insumos de utilidade medidos por planta.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_tipo_utilidade</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do tipo de utilidade.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(40)</td><td class="c">Não</td><td class="c">UK</td><td>Nome da utilidade.</td><td>Energia elétrica, Água, Vapor, CO2.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>unidade</code></td><td class="n">VARCHAR(15)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Unidade de medida do consumo.</td><td>kWh, m³, t, kg.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>consumo_utilidade</code></p>
+<p style="font-size:13px;margin-bottom:6px">Consumo diário de utilidades por planta. <strong>Não presente no dataset</strong> &mdash; carga complementar. Base do RF-11.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_consumo</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do consumo.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_planta</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Planta onde o consumo foi medido.</td><td>FK &rarr; planta.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_tipo_utilidade</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Utilidade medida.</td><td>FK &rarr; tipo_utilidade.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>data_referencia</code></td><td class="n">DATE</td><td class="c">Não</td><td class="c">&ndash;</td><td>Dia de referência da medição.</td><td>UK composta (planta, utilidade, data).</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>quantidade</code></td><td class="n">DECIMAL(14,3)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Quantidade consumida no dia.</td><td>&ge; 0, na unidade do tipo.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>volume_produzido_hl</code></td><td class="n">DECIMAL(12,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Volume produzido no dia, usado como denominador.</td><td>&ge; 0, em hectolitros.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr></tbody></table></div>
+<h3>7.6 Módulo: Desempenho (OEE)</h3>
+<p class="tab-tit">Tabela <code>apontamento_producao</code></p>
+<p style="font-size:13px;margin-bottom:6px">Apontamento de produção por linha, turno e dia. <strong>Não presente no dataset</strong> &mdash; carga complementar. Base do cálculo de OEE (RF-07).</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_apontamento</code></td><td class="n">BIGINT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do apontamento.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_linha</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Linha apontada.</td><td>FK &rarr; linha_producao.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>id_turno</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Turno apontado.</td><td>FK &rarr; turno.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>data_referencia</code></td><td class="n">DATE</td><td class="c">Não</td><td class="c">&ndash;</td><td>Dia de referência.</td><td>UK composta (linha, turno, data).</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>tempo_programado_min</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">&ndash;</td><td>Tempo programado de produção.</td><td>&gt; 0, em minutos.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>tempo_parada_min</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">&ndash;</td><td>Tempo total parado no período.</td><td>0 &le; valor &le; tempo_programado_min.</td><td class="c"><span class="orig o-DER">DER</span></td></tr><tr><td class="n"><code>capacidade_teorica_hl_h</code></td><td class="n">DECIMAL(10,2)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Capacidade teórica da linha.</td><td>&gt; 0, em hectolitros/hora.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>volume_produzido_hl</code></td><td class="n">DECIMAL(12,2)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Volume total produzido no período.</td><td>&ge; 0, em hectolitros.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr><tr><td class="n"><code>volume_aprovado_hl</code></td><td class="n">DECIMAL(12,2)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Volume aprovado pela qualidade.</td><td>0 &le; valor &le; volume_produzido_hl.</td><td class="c"><span class="orig o-COMP">COMP</span></td></tr></tbody></table></div>
+<h3>7.7 Módulo: Segurança e Acesso</h3>
+<p class="tab-tit">Tabela <code>perfil</code></p>
+<p style="font-size:13px;margin-bottom:6px">Perfil de acesso. Base do controle de permissões do RF-02.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_perfil</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do perfil.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(30)</td><td class="c">Não</td><td class="c">UK</td><td>Nome do perfil.</td><td>Administrador, Gestor, Operacional.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>descricao</code></td><td class="n">VARCHAR(200)</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Funcionalidades liberadas ao perfil.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr></tbody></table></div>
+<p class="tab-tit">Tabela <code>usuario</code></p>
+<p style="font-size:13px;margin-bottom:6px">Usuário da plataforma. Base do RF-01 e do RNF-04.</p>
+<div class="tw"><table class="d dic"><thead><tr><th style="width:110px">Campo</th><th style="width:74px">Tipo</th><th style="width:36px">Nulo</th><th style="width:34px">Chave</th><th>Descrição</th><th>Domínio / Regra</th><th style="width:48px">Origem</th></tr></thead><tbody><tr><td class="n"><code>id_usuario</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">PK</td><td>Identificador do usuário.</td><td>Auto-incremento.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>id_perfil</code></td><td class="n">INT</td><td class="c">Não</td><td class="c">FK</td><td>Perfil de acesso do usuário.</td><td>FK &rarr; perfil.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>id_planta</code></td><td class="n">INT</td><td class="c">Sim</td><td class="c">FK</td><td>Planta à qual o usuário está vinculado.</td><td>FK &rarr; planta. Nulo = acesso a todas.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>nome</code></td><td class="n">VARCHAR(100)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Nome completo do usuário.</td><td>Texto livre.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>email</code></td><td class="n">VARCHAR(120)</td><td class="c">Não</td><td class="c">UK</td><td>E-mail, usado como credencial de login.</td><td>Formato de e-mail válido.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>senha_hash</code></td><td class="n">VARCHAR(72)</td><td class="c">Não</td><td class="c">&ndash;</td><td>Hash BCrypt da senha (RNF-04).</td><td>Nunca armazenar texto legível.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>ativo</code></td><td class="n">BOOLEAN</td><td class="c">Não</td><td class="c">&ndash;</td><td>Indica se o usuário pode autenticar.</td><td>Padrão TRUE.</td><td class="c"><span class="orig o-CAD">CAD</span></td></tr><tr><td class="n"><code>data_criacao</code></td><td class="n">DATETIME</td><td class="c">Não</td><td class="c">&ndash;</td><td>Data de criação do registro.</td><td>Preenchida pelo sistema.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr><tr><td class="n"><code>ultimo_acesso</code></td><td class="n">DATETIME</td><td class="c">Sim</td><td class="c">&ndash;</td><td>Último login bem-sucedido.</td><td>Atualizada pelo sistema.</td><td class="c"><span class="orig o-SIS">SIS</span></td></tr></tbody></table></div>
+  </section>
+
+  <section id="s8">
+    <h2>8. Mapeamento do dataset para o banco</h2>
+    <p>A tabela abaixo estabelece a correspondência entre cada uma das 13 colunas do dataset tratado e seu destino no
+    modelo relacional. Trata-se da especificação do processo de carga implementado em
+    <code>carga_dataset.py</code>.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:130px">Coluna do dataset</th><th style="width:150px">Destino no banco</th><th>Transformação aplicada</th></tr></thead>
+      <tbody>
+        <tr><td><code>id_registro</code></td><td><code>leitura.id_registro_origem</code></td><td>Cópia direta. Preserva a rastreabilidade entre o arquivo entregue e a linha do banco.</td></tr>
+        <tr><td><code>data_hora</code></td><td><code>leitura.data_hora</code></td><td>Conversão de texto para <code>DATETIME</code>.</td></tr>
+        <tr><td><code>etapa_producao</code></td><td><code>etapa_producao.nome</code> &rarr; <code>leitura.id_etapa</code></td><td>Normalização: os valores distintos alimentam a tabela de domínio e a leitura passa a referenciá-la por chave estrangeira. A <code>ordem_sequencia</code> é atribuída segundo o fluxo produtivo (brassagem, fermentação, maturação, envase) e <code>duracao_tipica_h</code> recebe a mediana observada.</td></tr>
+        <tr><td><code>turno</code></td><td><code>turno.nome</code> &rarr; <code>leitura.id_turno</code></td><td>Normalização análoga. Os horários de início e fim são cadastrados, <strong>não derivados</strong> do dataset, pela razão demonstrada na hipótese 1 da seção 4.1.</td></tr>
+        <tr><td><code>status_lote</code></td><td><code>status_lote.nome</code> &rarr; <code>leitura.id_status_lote</code></td><td>Normalização. Observe-se que o vínculo é com a <em>leitura</em>, e não com a entidade <code>lote</code> (seção 4.2).</td></tr>
+        <tr><td><code>temperatura_c</code></td><td rowspan="5"><code>medicao.valor</code>, com <code>medicao.id_variavel</code> apontando para o catálogo</td><td>Transposição de coluna para registro, com a variável <code>TEMP</code> (°C).</td></tr>
+        <tr><td><code>pressao_bar</code></td><td>Variável <code>PRES</code> (bar).</td></tr>
+        <tr><td><code>densidade_g_ml</code></td><td>Variável <code>DENS</code> (g/mL).</td></tr>
+        <tr><td><code>oxigenio_ppm</code></td><td>Variável <code>O2</code> (ppm).</td></tr>
+        <tr><td><code>ph</code></td><td>Variável <code>PH</code> (adimensional).</td></tr>
+        <tr><td><code>tempo_processo_h</code></td><td><code>leitura.tempo_processo_h</code></td><td>Cópia direta.</td></tr>
+        <tr><td><code>atenuacao_pct</code></td><td><code>leitura.atenuacao_pct</code></td><td>Cópia direta. Mantida em <code>leitura</code> por ser indicador do produto, e não variável instrumentada (seção 5.3).</td></tr>
+        <tr><td><code>conformidade_pct</code></td><td><code>leitura.conformidade_pct</code></td><td>Cópia direta, pelo mesmo critério.</td></tr>
+      </tbody>
+    </table></div>
+    <p>As faixas de <code>limite_variavel</code> são <strong>derivadas</strong> na carga, a partir da distribuição
+    observada: os limites de rejeição correspondem aos percentis 0,1 e 99,9 e os de alerta aos percentis 5 e 95, por
+    variável e por etapa. São <strong>provisórias</strong> e deverão ser substituídas pelas faixas técnicas de
+    processo quando estas forem definidas &mdash; a marcação de origem <span class="orig o-DER">DER</span> no
+    dicionário registra essa pendência.</p>
+  </section>
+
+
+  <section id="s9">
+    <h2>9. Carga executada e validação</h2>
+    <p>O modelo não foi apenas desenhado: o esquema foi criado em um servidor <strong>MySQL 9.6</strong> e carregado
+    com o dataset tratado, de modo a verificar que a modelagem suporta o dado real. Os resultados abaixo foram
+    obtidos por consulta ao banco após a carga.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Verificação</th><th style="width:120px">Resultado</th><th style="width:74px">Situação</th></tr></thead>
+      <tbody>
+        <tr><td>Execução do script <code>schema.sql</code></td><td>Sem erros</td><td class="c">OK</td></tr>
+        <tr><td>Tabelas criadas</td><td>21</td><td class="c">OK</td></tr>
+        <tr><td>Chaves estrangeiras ativas</td><td>25</td><td class="c">OK</td></tr>
+        <tr><td>Restrições <code>CHECK</code> ativas</td><td>21</td><td class="c">OK</td></tr>
+        <tr><td>Registros em <code>leitura</code></td><td>5.000</td><td class="c">OK</td></tr>
+        <tr><td>Registros em <code>medicao</code></td><td>25.000</td><td class="c">OK</td></tr>
+        <tr><td>Leituras com número de medições diferente de 5</td><td>Nenhuma</td><td class="c">OK</td></tr>
+        <tr><td>Continuidade de <code>id_registro_origem</code></td><td>1 a 5.000, sem falhas</td><td class="c">OK</td></tr>
+        <tr><td>Faixas em <code>limite_variavel</code></td><td>20 (5 variáveis &times; 4 etapas)</td><td class="c">OK</td></tr>
+        <tr><td>Cadastro base (plantas / linhas / equipamentos)</td><td>3 / 6 / 24</td><td class="c">OK</td></tr>
+      </tbody>
+    </table></div>
+    <p>Para confirmar que o modelo responde aos requisitos, e não apenas que armazena os dados, executou-se a consulta
+    de apoio ao <strong>RF-14 (sinalizar desvio)</strong>, que cruza cada medição com a faixa de alerta de sua
+    variável na respectiva etapa:</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th>Variável</th><th style="width:90px">Medições</th><th style="width:120px">Fora da faixa de alerta</th><th style="width:70px">Proporção</th></tr></thead>
+      <tbody>
+        <tr><td>Temperatura (TEMP)</td><td class="c">5.000</td><td class="c">413</td><td class="c">8,3%</td></tr>
+        <tr><td>Pressão (PRES)</td><td class="c">5.000</td><td class="c">485</td><td class="c">9,7%</td></tr>
+        <tr><td>Densidade (DENS)</td><td class="c">5.000</td><td class="c">404</td><td class="c">8,1%</td></tr>
+        <tr><td>Oxigênio dissolvido (O2)</td><td class="c">5.000</td><td class="c">471</td><td class="c">9,4%</td></tr>
+        <tr><td>pH</td><td class="c">5.000</td><td class="c">470</td><td class="c">9,4%</td></tr>
+      </tbody>
+    </table></div>
+    <p>O resultado é coerente com faixas fixadas nos percentis 5 e 95, e demonstra que a interface do RF-14 terá
+    dado suficiente para exibir destaque visual de desvio desde a primeira versão.</p>
+    <div class="nota">
+      <p><strong>Ressalva.</strong> A carga foi executada em servidor MySQL local, para validação do modelo. A
+      implantação no <strong>Amazon RDS</strong> é atividade da etapa M3 (CP2, 03/10/2026), sob a unidade curricular
+      de Computação em Nuvem.</p>
+    </div>
+  </section>
+
+
+  <section id="s10">
+    <h2>10. Cobertura dos requisitos funcionais</h2>
+    <p>Correspondência entre os 16 requisitos funcionais do Documento de Visão e as tabelas que os sustentam. A
+    coluna &ldquo;Situação&rdquo; indica se o requisito já dispõe de dado após a carga desta etapa.</p>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:52px">RF</th><th style="width:140px">Requisito</th><th>Tabelas envolvidas</th><th style="width:96px">Situação</th></tr></thead>
+      <tbody>
+        <tr><td class="c">RF-01</td><td>Autenticar usuário</td><td><code>usuario</code></td><td>Modelado</td></tr>
+        <tr><td class="c">RF-02</td><td>Controlar acesso por perfil</td><td><code>usuario</code>, <code>perfil</code></td><td>Modelado</td></tr>
+        <tr><td class="c">RF-03</td><td>Exibir dashboard</td><td>Agrega <code>leitura</code>, <code>apontamento_producao</code>, <code>parada</code>, <code>consumo_utilidade</code></td><td>Parcial</td></tr>
+        <tr><td class="c">RF-04</td><td>Filtrar dados</td><td><code>planta</code>, <code>linha_producao</code>, <code>equipamento</code>, <code>leitura</code></td><td><strong>Com dado</strong></td></tr>
+        <tr><td class="c">RF-05</td><td>Consultar lotes</td><td><code>lote</code>, <code>receita</code>, <code>status_lote</code></td><td>Aguarda carga</td></tr>
+        <tr><td class="c">RF-06</td><td>Detalhar lote</td><td><code>leitura</code>, <code>medicao</code>, <code>variavel_processo</code></td><td>Parcial</td></tr>
+        <tr><td class="c">RF-07</td><td>Calcular OEE</td><td><code>apontamento_producao</code>, <code>parada</code>, visão <code>vw_oee</code></td><td>Aguarda carga</td></tr>
+        <tr><td class="c">RF-08</td><td>Consultar paradas</td><td><code>parada</code>, <code>causa_parada</code>, <code>tipo_parada</code></td><td>Aguarda carga</td></tr>
+        <tr><td class="c">RF-09</td><td>Ranquear causas de parada</td><td><code>causa_parada</code>, <code>parada</code></td><td>Aguarda carga</td></tr>
+        <tr><td class="c">RF-10</td><td>Indicadores de qualidade</td><td><code>leitura</code>, <code>status_lote</code></td><td><strong>Com dado</strong></td></tr>
+        <tr><td class="c">RF-11</td><td>Consumo de utilidades</td><td><code>consumo_utilidade</code>, <code>tipo_utilidade</code></td><td>Aguarda carga</td></tr>
+        <tr><td class="c">RF-12</td><td>Comparar plantas</td><td><code>planta</code> e agregações</td><td>Parcial</td></tr>
+        <tr><td class="c">RF-13</td><td>Manter cadastros</td><td><code>planta</code>, <code>linha_producao</code>, <code>equipamento</code>, <code>receita</code></td><td><strong>Com dado</strong></td></tr>
+        <tr><td class="c">RF-14</td><td>Sinalizar desvio</td><td><code>medicao</code>, <code>limite_variavel</code></td><td><strong>Com dado</strong></td></tr>
+        <tr><td class="c">RF-15</td><td>Pesquisar registros</td><td><code>lote</code>, <code>equipamento</code></td><td>Parcial</td></tr>
+        <tr><td class="c">RF-16</td><td>Exportar relatório</td><td>Não requer tabela própria</td><td>Modelado</td></tr>
+      </tbody>
+    </table></div>
+    <p>Dos 16 requisitos, <strong>4 já possuem dado carregado</strong> (RF-04, RF-10, RF-13 e RF-14), 4 estão
+    parcialmente atendidos, <strong>5 aguardam a carga complementar</strong> identificada na seção 4.3 e 3 (RF-01,
+    RF-02 e RF-16) estão modelados e dependem apenas de implementação, não de dado. Nenhum requisito ficou sem
+    correspondência no modelo.</p>
+  </section>
+
+
+  <section id="s11">
+    <h2>11. Premissas, riscos e próximos passos</h2>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:74px">Tipo</th><th style="width:190px">Descrição</th><th>Impacto e tratamento</th></tr></thead>
+      <tbody>
+        <tr><td>Premissa</td><td>O dataset representa uma única planta e uma única linha, por não conter identificação de unidade.</td><td>O cadastro das três plantas previstas no Documento de Visão é feito pela aplicação. O comparativo entre plantas (RF-12) só exibirá dado real após a carga complementar.</td></tr>
+        <tr><td>Premissa</td><td>O status registrado em cada leitura reflete a avaliação de qualidade daquele instante.</td><td>Sustenta o RF-10 sem depender da entidade <code>lote</code>.</td></tr>
+        <tr><td><strong>Risco</strong></td><td>A carga complementar de paradas, apontamentos e utilidades pode não se concretizar a tempo.</td><td><strong>Alto.</strong> Sem ela, RF-07, RF-08, RF-09 e RF-11 ficam sem dado. Tratamento: pautar a definição da origem desses dados na primeira reunião da M3, junto às unidades de Ciência de Dados e Back-end. É o item de maior urgência desta entrega.</td></tr>
+        <tr><td><strong>Risco</strong></td><td>As faixas de <code>limite_variavel</code> são estatísticas, não técnicas.</td><td>Médio. Por construção, sinalizam sempre cerca de 10% das medições. Tratamento: substituir por faixas de processo antes da entrega do M5 (dashboards).</td></tr>
+        <tr><td>Restrição</td><td>O modelo deve operar em Amazon RDS, conforme a proposta oficial.</td><td>O DDL usa apenas recursos de MySQL 8.0 ou superior, sem extensões proprietárias.</td></tr>
+        <tr><td>Restrição</td><td>Não há integração com sensores físicos.</td><td>Toda a carga é histórica, por arquivo. O modelo não prevê ingestão em tempo real.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>11.1 Próximos passos (M3 &ndash; CP2, 03/10/2026)</h3>
+    <ol>
+      <li>Definir, com as unidades curriculares de Ciência de Dados e Back-end, a origem dos dados de parada,
+      apontamento de produção e consumo de utilidades &mdash; item de maior urgência.</li>
+      <li>Derivar o Diagrama de Classes UML a partir do modelo lógico aqui consolidado, mantendo a correspondência
+      entre tabelas e classes de domínio.</li>
+      <li>Implementar as entidades JPA e os repositórios da API Spring Boot sobre este esquema.</li>
+      <li>Provisionar a instância Amazon RDS e executar <code>schema.sql</code> e <code>carga_dataset.py</code> no
+      ambiente de nuvem.</li>
+      <li>Revisar as faixas de <code>limite_variavel</code> com critério técnico de processo.</li>
+    </ol>
+  </section>
+
+  <section id="apa">
+    <h2>Apêndice A &ndash; Arquivos entregues</h2>
+    <div class="tw"><table class="d">
+      <thead><tr><th style="width:230px">Arquivo</th><th>Conteúdo</th></tr></thead>
+      <tbody>
+        <tr><td><code>06_qualidade_cerveja_pilsen_industrial_tratado.csv</code></td><td><strong>Dataset tratado.</strong> 5.000 registros e 13 colunas, sem valores ausentes, conforme a seção 2.</td></tr>
+        <tr><td><code>M2_modelagem_dados.pdf</code><br><code>M2_modelagem_dados.html</code></td><td><strong>Este documento.</strong> Dicionário de dados, modelo conceitual e DER. O arquivo HTML é a fonte editável; o PDF é o documento para entrega.</td></tr>
+        <tr><td><code>schema.sql</code></td><td><strong>Script DDL.</strong> Criação das 21 tabelas com chaves, restrições, índices, comentários de coluna e a visão <code>vw_oee</code>. Compatível com MySQL 8.0 ou superior. Executado sem erros (seção 9).</td></tr>
+        <tr><td><code>carga_dataset.py</code></td><td><strong>Rotina de carga.</strong> Implementa o mapeamento da seção 8: popula as tabelas de domínio, o cadastro base, as 5.000 leituras, as 25.000 medições e as faixas de limite.</td></tr>
+        <tr><td><code>CodeBrew_G6_tratamento_dataset.ipynb</code></td><td>Notebook com as onze etapas de tratamento resumidas na seção 2.2, executado de ponta a ponta.</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:13px;color:#444">Para reproduzir a validação da seção 9: criar o banco com
+    <code>mysql &lt; schema.sql</code> e executar
+    <code>python3 carga_dataset.py --csv 06_qualidade_cerveja_pilsen_industrial_tratado.csv</code>.</p>
+  </section>
+
+  <footer>
+    Projeto Integrador &ndash; 2º semestre de Análise e Desenvolvimento de Sistemas &ndash; UniSENAI SP, Campus São Caetano do Sul.<br>
+    Equipe CodeBrew &ndash; Etapa 2 (M2), Preparação dos Dados &ndash; setembro de 2026.
+  </footer>
+</div>
+
+</body>
+</html>

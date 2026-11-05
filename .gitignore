@@ -1,0 +1,14 @@
+# sistema
+.DS_Store
+__pycache__/
+
+# segredos e chaves (a chave da EC2 da M6 também é .pem)
+.env*
+*.pem
+
+# zips de entrega, o conteúdo já está nas pastas
+*.zip
+
+# dump e print com endpoint do RDS, conta AWS e e-mail pessoal
+M3/brewsight_rds.sql
+M3/prints/01-rds-instancia.png

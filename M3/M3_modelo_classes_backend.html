@@ -1,0 +1,378 @@
+<title>Modelo de Classes e Backend BrewSight</title>
+<style>
+  :root{ color-scheme: light; }
+  *{box-sizing:border-box}
+  body{background:#ffffff; color:#000000;
+       font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.55;
+       -webkit-font-smoothing:antialiased}
+  .page{max-width:860px; margin:0 auto; padding:0 28px 80px; background:#ffffff}
+
+  .runhead{border-bottom:1px solid #999; padding:18px 0 10px; font-size:12px; color:#444; line-height:1.6}
+
+  .cover{text-align:center; padding:56px 0 44px; border-bottom:1px solid #999}
+  h1{font-size:26px; font-weight:bold; margin:0 0 6px; letter-spacing:.01em}
+  .cover .p2{font-size:20px; font-weight:bold; margin:0 0 4px}
+  .cover .p3{font-size:15px; margin:0}
+  .cover .place{margin:44px 0 0; font-size:14px; line-height:1.7}
+
+  table.fields{border-collapse:collapse; margin:36px auto 0; width:100%; max-width:560px; text-align:left}
+  table.fields th{width:170px; border:1px solid #999; padding:7px 10px; font-size:13px; font-weight:bold; background:#f0f0f0; vertical-align:top}
+  table.fields td{border:1px solid #999; padding:7px 10px; font-size:13px; vertical-align:top}
+
+  h2{font-size:17px; font-weight:bold; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid #999}
+  h3{font-size:14px; font-weight:bold; margin:20px 0 7px}
+  p{margin:0 0 11px}
+  ul,ol{margin:0 0 11px; padding-left:22px}
+  li{margin-bottom:5px}
+  section:first-of-type h2{margin-top:30px}
+
+  .tw{overflow-x:auto; margin:12px 0 16px}
+  table.d{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px}
+  table.d th{border:1px solid #999; background:#f0f0f0; padding:7px 9px; text-align:left; font-weight:bold; vertical-align:top}
+  table.d td{border:1px solid #999; padding:7px 9px; vertical-align:top; line-height:1.45}
+  table.d td.n{white-space:nowrap}
+
+  ol.toc{padding-left:22px}
+  ol.toc li{margin-bottom:3px}
+  a{color:#000}
+
+  figure{margin:14px 0 16px}
+  figure .svgbox{overflow-x:auto}
+  svg{display:block; margin:0 auto; max-width:100%; height:auto; color:#000}
+  figcaption{margin-top:8px; font-size:12px; color:#444; text-align:center}
+  .dg-box{fill:#ffffff; stroke:#000; stroke-width:1}
+  .dg-t{font-family:Arial,Helvetica,sans-serif; font-size:12.5px; font-weight:bold; fill:#000}
+  .dg-s{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#333}
+  .dg-l{font-family:Arial,Helvetica,sans-serif; font-size:10px; fill:#333}
+  .dg-cloud{fill:none; stroke:#000; stroke-width:1; stroke-dasharray:5 4}
+  .dg-cloud-t{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#000}
+  .dg-arrow{stroke:#000; stroke-width:1.1; fill:none}
+
+  footer{border-top:1px solid #999; margin-top:34px; padding-top:14px; font-size:12px; color:#444; line-height:1.6}
+
+  @page{ size:A4; margin:18mm 15mm; }
+  @media print{
+    body{font-size:10.5pt; line-height:1.45}
+    .page{max-width:none; padding:0}
+    .runhead{border-bottom:1px solid #999}
+    .cover{page-break-after:always; border-bottom:none; padding:70px 0 0}
+    .cover .place{margin-top:60px}
+    h2{font-size:13pt; page-break-after:avoid}
+    h3{font-size:11pt; page-break-after:avoid}
+    h2, h3{page-break-inside:avoid}
+    p, li{orphans:3; widows:3}
+    .tw{overflow:visible}
+    table.d{min-width:0; font-size:9pt; page-break-inside:auto}
+    table.d th, table.d td{padding:4px 6px}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    figure{page-break-inside:avoid}
+    svg{max-height:180mm}
+    a{text-decoration:none}
+    footer{page-break-inside:avoid}
+  }
+ pre{background:#f5f5f5; border:1px solid #ccc; padding:10px 12px; font-size:12px; overflow-x:auto; line-height:1.4}
+ code{font-family:Menlo,Consolas,monospace; font-size:.92em}
+ @media print{ pre{font-size:8.5pt; page-break-inside:avoid} }
+</style>
+
+<div class="page">
+
+  <p class="runhead">Projeto Integrador | Factory Insight<br>Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas<br>UniSENAI SP</p>
+
+  <header class="cover">
+    <h1>MODELO DE CLASSES E ESTRUTURA DO BACKEND</h1>
+    <p class="p2">BrewSight &ndash; Cervejaria Steinbach S.A.</p>
+    <p class="p3">Etapa 3 &ndash; Base da Aplicação (M3)</p>
+
+    <table class="fields">
+      <tr><th>Equipe</th><td>CodeBrew</td></tr>
+      <tr><th>Integrantes</th><td>Guilherme Melo Freitas<br>Enzo Schmitt Lima<br>Felipe Pereira Novais</td></tr>
+      <tr><th>Turma</th><td>Turma A</td></tr>
+      <tr><th>Professor(a)</th><td>Prof. Dr. Bruno Luis Soares de Lima</td></tr>
+      <tr><th>Versão</th><td>1.0</td></tr>
+      <tr><th>Data de entrega</th><td>06/11/2026</td></tr>
+    </table>
+
+    <p class="place">São Caetano do Sul &ndash; SP<br>2026</p>
+  </header>
+
+  <section>
+    <h2>1. Introdução</h2>
+    <p>Este documento apresenta a base da aplicação BrewSight: o modelo de classes, o banco de dados
+    criado na AWS, a organização do backend com as regras de negócio e os primeiros endpoints da API.</p>
+    <p>Em relação à etapa anterior (M2), o banco foi simplificado de 21 para 9 tabelas. O modelo
+    anterior tinha várias tabelas que nunca seriam preenchidas, porque o dataset não traz lotes, paradas,
+    consumo de energia nem dados de OEE. Agora o banco tem só o que a aplicação realmente usa, e cada
+    linha do dataset tratado vira uma linha da tabela <code>leitura</code>, com as mesmas colunas.</p>
+  </section>
+
+  <section>
+    <h2>2. Modelo de classes</h2>
+    <p>As classes de entidade ficam no pacote <code>model</code> e cada uma corresponde a uma tabela do
+    banco. Os relacionamentos são todos do tipo muitos-para-um: por exemplo, várias leituras pertencem
+    a uma mesma etapa.</p>
+
+    <figure>
+      <div class="svgbox">
+<svg viewBox="0 0 650 610" role="img" aria-label="Diagrama de classes do BrewSight com as nove entidades e seus relacionamentos.">
+<rect class="dg-box" x="20" y="20" width="175" height="111"></rect>
+<text class="dg-t" x="107.5" y="38" text-anchor="middle">Planta</text>
+<line class="dg-arrow" x1="20" y1="46" x2="195" y2="46"></line>
+<text class="dg-s" x="28" y="62">- id: Integer</text>
+<text class="dg-s" x="28" y="77">- nome: String</text>
+<text class="dg-s" x="28" y="92">- cidade: String</text>
+<text class="dg-s" x="28" y="107">- uf: String</text>
+<text class="dg-s" x="28" y="122">- capacidadeHlAno: Double</text>
+<rect class="dg-box" x="245" y="20" width="160" height="81"></rect>
+<text class="dg-t" x="325.0" y="38" text-anchor="middle">LinhaProducao</text>
+<line class="dg-arrow" x1="245" y1="46" x2="405" y2="46"></line>
+<text class="dg-s" x="253" y="62">- id: Integer</text>
+<text class="dg-s" x="253" y="77">- nome: String</text>
+<text class="dg-s" x="253" y="92">- planta: Planta</text>
+<rect class="dg-box" x="455" y="20" width="175" height="126"></rect>
+<text class="dg-t" x="542.5" y="38" text-anchor="middle">Equipamento</text>
+<line class="dg-arrow" x1="455" y1="46" x2="630" y2="46"></line>
+<text class="dg-s" x="463" y="62">- id: Integer</text>
+<text class="dg-s" x="463" y="77">- codigo: String</text>
+<text class="dg-s" x="463" y="92">- nome: String</text>
+<text class="dg-s" x="463" y="107">- tipo: String</text>
+<text class="dg-s" x="463" y="122">- situacao: String</text>
+<text class="dg-s" x="463" y="137">- linha: LinhaProducao</text>
+<line class="dg-arrow" x1="195" y1="60" x2="245" y2="60"></line><text class="dg-l" x="200" y="55">1</text><text class="dg-l" x="233" y="55">*</text>
+<line class="dg-arrow" x1="405" y1="60" x2="455" y2="60"></line><text class="dg-l" x="410" y="55">1</text><text class="dg-l" x="443" y="55">*</text>
+<rect class="dg-box" x="20" y="175" width="175" height="66"></rect>
+<text class="dg-t" x="107.5" y="193" text-anchor="middle">Perfil</text>
+<line class="dg-arrow" x1="20" y1="201" x2="195" y2="201"></line>
+<text class="dg-s" x="28" y="217">- id: Integer</text>
+<text class="dg-s" x="28" y="232">- nome: String</text>
+<rect class="dg-box" x="245" y="175" width="160" height="126"></rect>
+<text class="dg-t" x="325.0" y="193" text-anchor="middle">Usuario</text>
+<line class="dg-arrow" x1="245" y1="201" x2="405" y2="201"></line>
+<text class="dg-s" x="253" y="217">- id: Integer</text>
+<text class="dg-s" x="253" y="232">- nome: String</text>
+<text class="dg-s" x="253" y="247">- email: String</text>
+<text class="dg-s" x="253" y="262">- senhaHash: String</text>
+<text class="dg-s" x="253" y="277">- ativo: Boolean</text>
+<text class="dg-s" x="253" y="292">- perfil: Perfil</text>
+<line class="dg-arrow" x1="195" y1="215" x2="245" y2="215"></line><text class="dg-l" x="200" y="210">1</text><text class="dg-l" x="233" y="210">*</text>
+<rect class="dg-box" x="20" y="330" width="175" height="81"></rect>
+<text class="dg-t" x="107.5" y="348" text-anchor="middle">EtapaProducao</text>
+<line class="dg-arrow" x1="20" y1="356" x2="195" y2="356"></line>
+<text class="dg-s" x="28" y="372">- id: Integer</text>
+<text class="dg-s" x="28" y="387">- nome: String</text>
+<text class="dg-s" x="28" y="402">- ordem: Integer</text>
+<rect class="dg-box" x="20" y="435" width="175" height="66"></rect>
+<text class="dg-t" x="107.5" y="453" text-anchor="middle">Turno</text>
+<line class="dg-arrow" x1="20" y1="461" x2="195" y2="461"></line>
+<text class="dg-s" x="28" y="477">- id: Integer</text>
+<text class="dg-s" x="28" y="492">- nome: String</text>
+<rect class="dg-box" x="20" y="525" width="175" height="66"></rect>
+<text class="dg-t" x="107.5" y="543" text-anchor="middle">StatusLote</text>
+<line class="dg-arrow" x1="20" y1="551" x2="195" y2="551"></line>
+<text class="dg-s" x="28" y="567">- id: Integer</text>
+<text class="dg-s" x="28" y="582">- nome: String</text>
+<rect class="dg-box" x="330" y="330" width="230" height="231"></rect>
+<text class="dg-t" x="445.0" y="348" text-anchor="middle">Leitura</text>
+<line class="dg-arrow" x1="330" y1="356" x2="560" y2="356"></line>
+<text class="dg-s" x="338" y="372">- id: Integer</text>
+<text class="dg-s" x="338" y="387">- dataHora: LocalDateTime</text>
+<text class="dg-s" x="338" y="402">- etapa: EtapaProducao</text>
+<text class="dg-s" x="338" y="417">- turno: Turno</text>
+<text class="dg-s" x="338" y="432">- status: StatusLote</text>
+<text class="dg-s" x="338" y="447">- temperaturaC: Double</text>
+<text class="dg-s" x="338" y="462">- pressaoBar: Double</text>
+<text class="dg-s" x="338" y="477">- densidadeGMl: Double</text>
+<text class="dg-s" x="338" y="492">- oxigenioPpm: Double</text>
+<text class="dg-s" x="338" y="507">- ph: Double</text>
+<text class="dg-s" x="338" y="522">- tempoProcessoH: Double</text>
+<text class="dg-s" x="338" y="537">- atenuacaoPct: Double</text>
+<text class="dg-s" x="338" y="552">- conformidadePct: Double</text>
+<line class="dg-arrow" x1="195" y1="370" x2="330" y2="370"></line><text class="dg-l" x="200" y="365">1</text><text class="dg-l" x="318" y="365">*</text>
+<line class="dg-arrow" x1="195" y1="470" x2="330" y2="470"></line><text class="dg-l" x="200" y="465">1</text><text class="dg-l" x="318" y="465">*</text>
+<line class="dg-arrow" x1="195" y1="560" x2="330" y2="540"></line><text class="dg-l" x="200" y="555">1</text><text class="dg-l" x="318" y="535">*</text>
+</svg>
+
+      </div>
+      <figcaption>Figura 1 &ndash; Diagrama de classes das entidades do BrewSight.</figcaption>
+    </figure>
+
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Classe</th><th>Tabela</th><th>O que representa</th><th>Origem dos dados</th></tr></thead>
+        <tbody>
+          <tr><td>Planta</td><td>planta</td><td>Unidade fabril da Steinbach.</td><td>3 plantas já cadastradas no script</td></tr>
+          <tr><td>LinhaProducao</td><td>linha_producao</td><td>Linha de produção dentro de uma planta.</td><td>Cadastro pela aplicação</td></tr>
+          <tr><td>Equipamento</td><td>equipamento</td><td>Equipamento instalado em uma linha.</td><td>Cadastro pela aplicação</td></tr>
+          <tr><td>Perfil</td><td>perfil</td><td>Perfil de acesso: Administrador, Gestor ou Operacional.</td><td>Cadastrado no script</td></tr>
+          <tr><td>Usuario</td><td>usuario</td><td>Pessoa que acessa o sistema. A senha fica guardada com BCrypt.</td><td>Cadastro pela aplicação</td></tr>
+          <tr><td>EtapaProducao</td><td>etapa_producao</td><td>Brassagem, Fermentação, Maturação e Envase.</td><td>Valores do dataset</td></tr>
+          <tr><td>Turno</td><td>turno</td><td>Manhã, Tarde e Noite.</td><td>Valores do dataset</td></tr>
+          <tr><td>StatusLote</td><td>status_lote</td><td>Aprovado, Observação e Reprovado.</td><td>Valores do dataset</td></tr>
+          <tr><td>Leitura</td><td>leitura</td><td>Uma medição do processo: data, etapa, turno, status e as medidas.</td><td>Dataset tratado (5.000 linhas)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Relacionamentos</h3>
+    <ul>
+      <li>Uma <b>Planta</b> tem várias <b>LinhaProducao</b>, e cada linha tem vários <b>Equipamento</b>.</li>
+      <li>Um <b>Perfil</b> pode ser usado por vários <b>Usuario</b>.</li>
+      <li>Cada <b>Leitura</b> tem uma <b>EtapaProducao</b>, um <b>Turno</b> e um <b>StatusLote</b>.</li>
+    </ul>
+    <p>A leitura não está ligada a planta ou equipamento porque o dataset não informa onde a medição
+    foi feita. Se isso for necessário no futuro, basta acrescentar uma coluna <code>id_equipamento</code>
+    em <code>leitura</code>.</p>
+  </section>
+
+  <section>
+    <h2>3. Banco de dados na AWS</h2>
+    <p>O banco foi criado no <b>Amazon RDS</b> com MySQL, na camada gratuita. Os passos foram:</p>
+    <ol>
+      <li>Criação da instância <code>database-pi</code> no RDS (MySQL 8.4, 20 GB, região us-east-1).</li>
+      <li>Liberação da porta 3306 no Security Group apenas para o IP da equipe, para conseguir fazer a carga.</li>
+      <li>Execução do <code>schema.sql</code>, que cria as 9 tabelas e cadastra plantas, perfis, etapas, turnos e status.</li>
+      <li>Execução do <code>carga_dataset.py</code>, que insere as 5.000 leituras do dataset tratado.</li>
+      <li>Conferência com consultas de contagem e exportação do banco com <code>mysqldump</code>.</li>
+    </ol>
+    <p>Quando o backend estiver na EC2 (etapa M6), o acesso público ao banco será desligado e só a EC2
+    poderá acessar o RDS, como pede o RNF-06.</p>
+
+    <h3>Evidências</h3>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Arquivo</th><th>O que mostra</th></tr></thead>
+        <tbody>
+          <tr><td><code>prints/01-rds-instancia.png</code></td><td>Instância database-pi com status Disponível no console da AWS.</td></tr>
+          <tr><td><code>prints/02-rds-contagem.png</code></td><td>Consulta no banco da AWS mostrando a quantidade de registros de cada tabela.</td></tr>
+          <tr><td><code>prints/03-api-lendo-rds.png</code></td><td>API rodando conectada ao RDS e respondendo o endpoint de leituras.</td></tr>
+          <tr><td><code>brewsight_rds.sql</code></td><td>Exportação completa do banco da AWS (estrutura e dados).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Estrutura do backend</h2>
+    <p>O backend é uma API REST em Java 21 com Spring Boot, organizada em camadas. Cada camada tem uma
+    função só:</p>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Pacote</th><th>Função</th><th>Classes</th></tr></thead>
+        <tbody>
+          <tr><td>controller</td><td>Recebe as requisições HTTP e devolve as respostas em JSON.</td><td>LeituraController, IndicadorController</td></tr>
+          <tr><td>service</td><td>Regras de negócio: alarmes e cálculo dos indicadores.</td><td>LeituraService, AlarmeService, IndicadorService</td></tr>
+          <tr><td>repository</td><td>Acesso ao banco com Spring Data JPA.</td><td>Um repository para cada entidade</td></tr>
+          <tr><td>model</td><td>Entidades que representam as tabelas.</td><td>As 9 classes da seção 2</td></tr>
+          <tr><td>dto</td><td>Formato dos dados que a API devolve.</td><td>LeituraResponse, IndicadoresResponse</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>O caminho de uma requisição é sempre o mesmo:</p>
+    <p><code>Frontend &rarr; Controller &rarr; Service &rarr; Repository &rarr; Banco (RDS)</code></p>
+    <p>O endereço, o usuário e a senha do banco não ficam no código. Eles são lidos das variáveis de
+    ambiente <code>DB_URL</code>, <code>DB_USER</code> e <code>DB_PASSWORD</code>, então o mesmo código
+    roda no computador e na AWS.</p>
+  </section>
+
+  <section>
+    <h2>5. Regras de negócio</h2>
+
+    <h3>5.1 Alarmes de cada leitura</h3>
+    <p>Toda leitura que a API devolve passa pelo <code>AlarmeService</code>, que verifica três coisas e
+    devolve a lista de alarmes encontrados (vazia quando está tudo normal). É isso que o frontend vai
+    usar para destacar os valores fora do normal (RF-14).</p>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Alarme</th><th>Quando dispara</th></tr></thead>
+        <tbody>
+          <tr><td>Temperatura fora da faixa</td><td>Brassagem fora de 60 a 72 °C; Fermentação fora de 8 a 15 °C; Maturação fora de 0 a 6 °C; Envase fora de 0 a 8 °C.</td></tr>
+          <tr><td>Oxigênio alto</td><td>Oxigênio dissolvido acima de 1,25 ppm.</td></tr>
+          <tr><td>Conformidade baixa</td><td>Conformidade abaixo de 90%.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A faixa de temperatura é diferente para cada etapa porque o processo é assim: a brassagem é feita
+    perto de 66 °C, enquanto a fermentação e a maturação da pilsen são feitas no frio. Um alarme fixo
+    para todas as etapas não funcionaria.</p>
+
+    <h3>5.2 Inferência: risco de reprovação</h3>
+    <p>Olhando o dataset, os 52 registros reprovados têm oxigênio de 1,26 ppm para cima, e nenhum
+    registro aprovado passa de 1,09 ppm. Por isso o limite de 1,25 ppm foi usado para avisar que a
+    leitura tem risco de reprovação, antes de o resultado da qualidade sair.</p>
+
+    <h3>5.3 Cálculo dos indicadores</h3>
+    <p>O <code>IndicadorService</code> calcula, para o período e a etapa escolhidos:</p>
+    <ul>
+      <li>total de leituras;</li>
+      <li>quantidade de leituras por status (Aprovado, Observação, Reprovado);</li>
+      <li>percentual de aprovação = aprovadas &divide; total &times; 100;</li>
+      <li>temperatura média de cada etapa;</li>
+      <li>quantidade de leituras com pelo menos um alarme.</li>
+    </ul>
+    <p>Esses números alimentam os cards do dashboard (RF-03 e RF-10).</p>
+
+    <h3>5.4 Próximas regras</h3>
+    <p>Ficam para as próximas etapas o login com senha em BCrypt e o controle de acesso por perfil
+    (RF-01 e RF-02), e o cadastro de plantas, linhas e equipamentos (RF-13).</p>
+  </section>
+
+  <section>
+    <h2>6. Endpoints implementados</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Método e caminho</th><th>O que faz</th></tr></thead>
+        <tbody>
+          <tr><td class="n"><code>GET /api/leituras</code></td><td>Lista as leituras com paginação, da mais recente para a mais antiga. Filtros opcionais: <code>etapa</code>, <code>inicio</code> e <code>fim</code> (datas no formato AAAA-MM-DD), <code>page</code> e <code>size</code>.</td></tr>
+          <tr><td class="n"><code>GET /api/leituras/{id}</code></td><td>Mostra uma leitura com os alarmes. Responde 404 se o id não existir.</td></tr>
+          <tr><td class="n"><code>GET /api/indicadores</code></td><td>Devolve os indicadores da seção 5.3. Aceita os mesmos filtros de etapa e período.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Exemplo de resposta de <code>GET /api/leituras/14</code>, uma leitura reprovada por oxigênio alto:</p>
+<pre>{
+  "id": 14,
+  "dataHora": "2026-02-01T06:30:00",
+  "etapa": "Brassagem",
+  "turno": "Noite",
+  "status": "Reprovado",
+  "temperaturaC": 65.1,
+  "oxigenioPpm": 2.37,
+  "conformidadePct": 97.2,
+  ...
+  "alarmes": ["Oxigênio acima de 1.25 ppm: risco de reprovação"]
+}</pre>
+
+    <h3>Testes feitos</h3>
+    <ul>
+      <li><code>/api/leituras</code> devolveu as 5.000 leituras, em páginas de 20.</li>
+      <li>O filtro <code>etapa=Envase</code> em março de 2026 devolveu 394 leituras, o mesmo número contado no notebook.</li>
+      <li><code>/api/indicadores</code> devolveu 84,52% de aprovação e 293 leituras com alarme, os mesmos valores calculados no Python.</li>
+      <li>Um id que não existe devolveu 404.</li>
+      <li>Testes automáticos do <code>AlarmeService</code> (JUnit) passando.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. Arquivos entregues</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Arquivo</th><th>Conteúdo</th></tr></thead>
+        <tbody>
+          <tr><td><code>brewsight-api/</code></td><td>Código da API em Spring Boot.</td></tr>
+          <tr><td><code>M2/schema.sql</code></td><td>Script de criação do banco.</td></tr>
+          <tr><td><code>M2/carga_dataset.py</code></td><td>Script de carga do dataset tratado.</td></tr>
+          <tr><td><code>brewsight_rds.sql</code> e <code>prints/</code></td><td>Evidências do banco na AWS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Projeto Integrador | Factory Insight &ndash; Modelo de Classes e Estrutura do Backend &ndash; Versão 1.0<br>
+    Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas &ndash; UniSENAI SP
+  </footer>
+</div>
+</body>
+</html>

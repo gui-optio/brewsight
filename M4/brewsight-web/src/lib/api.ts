@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cabecalhoDeAcesso, encerrarSessao } from "@/lib/sessao";
 
 // em produção aponta para a API na EC2; em desenvolvimento fica vazio e o Next repassa /api
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -58,8 +59,10 @@ export function useApi<T>(url: string) {
   useEffect(() => {
     const controle = new AbortController();
 
-    fetch(url, { signal: controle.signal })
+    fetch(url, { signal: controle.signal, headers: cabecalhoDeAcesso() })
       .then(async (resposta) => {
+        // token vencido ou inválido: volta para o login
+        if (resposta.status === 401) encerrarSessao();
         if (!resposta.ok) {
           setResultado({ url, erro: `A API respondeu ${resposta.status}`, status: resposta.status });
           return;

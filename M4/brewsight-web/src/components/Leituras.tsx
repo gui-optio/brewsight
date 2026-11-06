@@ -15,6 +15,7 @@ import {
   type Pagina,
 } from "@/lib/api";
 import { exportarLeituras } from "@/lib/exportar";
+import { podeExportar, useSessao } from "@/lib/sessao";
 import { dataHora, nome, numero, temDesvio, textoAlarme, type CampoComLimite } from "@/lib/formato";
 
 const TAMANHO = 20;
@@ -43,6 +44,7 @@ export function Leituras() {
   const [exportando, setExportando] = useState(false);
   const [erroExportacao, setErroExportacao] = useState("");
   const router = useRouter();
+  const sessao = useSessao();
   const { dados, erro, carregando } = useApi<Pagina<Leitura>>(
     montarUrl("/api/leituras", { ...filtro, page: pagina, size: TAMANHO }),
   );
@@ -103,9 +105,11 @@ export function Leituras() {
             Abrir
           </button>
         </form>
-        <button type="button" onClick={exportar} disabled={exportando || total === 0} className={CONTROLE}>
-          {exportando ? "Exportando…" : "Exportar CSV"}
-        </button>
+        {sessao && podeExportar(sessao.perfil) && (
+          <button type="button" onClick={exportar} disabled={exportando || total === 0} className={CONTROLE}>
+            {exportando ? "Exportando…" : "Exportar CSV"}
+          </button>
+        )}
       </div>
 
       {erroExportacao && <Aviso titulo="Exportação não concluída" texto={erroExportacao} />}

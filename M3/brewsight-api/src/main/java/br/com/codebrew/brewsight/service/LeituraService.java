@@ -5,10 +5,12 @@ import br.com.codebrew.brewsight.model.Leitura;
 import br.com.codebrew.brewsight.repository.LeituraRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -25,6 +27,11 @@ public class LeituraService {
     public Page<LeituraResponse> listar(String etapa, LocalDate inicio, LocalDate fim, Pageable pageable) {
         return leituraRepository.buscar(etapa, inicioDoDia(inicio), fimDoDia(fim), pageable)
                 .map(this::converter);
+    }
+
+    public List<LeituraResponse> listarTodas(String etapa, LocalDate inicio, LocalDate fim) {
+        Pageable tudo = Pageable.unpaged(Sort.by(Sort.Direction.DESC, "dataHora"));
+        return listar(etapa, inicio, fim, tudo).getContent();
     }
 
     public Optional<LeituraResponse> buscarPorId(Integer id) {

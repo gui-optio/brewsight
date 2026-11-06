@@ -1,7 +1,10 @@
 package br.com.codebrew.brewsight.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -10,7 +13,13 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI documentacao() {
-        return new OpenAPI().info(new Info()
+        // habilita o botão Authorize, onde se cola o token recebido no login
+        SecurityScheme token = new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT");
+
+        return new OpenAPI()
+                .components(new Components().addSecuritySchemes("token", token))
+                .addSecurityItem(new SecurityRequirement().addList("token"))
+                .info(new Info()
                 .title("BrewSight API")
                 .version("1.0")
                 .description("Leituras de qualidade da produção de cerveja pilsen e indicadores calculados sobre elas."));

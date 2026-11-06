@@ -91,6 +91,8 @@ Endpoints para testar no navegador:
 - http://localhost:8080/api/indicadores
 - http://localhost:8080/swagger-ui/index.html (documentação da API)
 
+A partir da versão com login, as rotas de `/api` pedem token. No Swagger, use `POST /api/auth/login`, copie o `token` e cole em **Authorize**. Usuários de teste: `M2/usuarios_teste.sql`.
+
 ## 5. Depois da entrega
 
 Para não gastar crédito: no RDS, **Actions > Stop temporarily** (a AWS religa sozinha depois de 7 dias)

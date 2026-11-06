@@ -18,11 +18,13 @@
   ol, ul { padding-left: 16pt; margin: 4pt 0; }
   figure { margin: 8pt 0 12pt; break-inside: avoid; }
   figure img { width: 100%; border: 1px solid #d9d8d2; border-radius: 4px; display: block; }
+  figure.estreita { width: 62%; }
   figcaption { font-size: 9pt; color: #52514e; margin-top: 3pt; }
   table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
   th, td { border-bottom: 1px solid #d9d8d2; padding: 4pt 6pt; text-align: left; vertical-align: top; }
   th { font-weight: 600; }
   .quebra { break-before: page; }
+  p:has(+ table), p:has(+ figure) { break-after: avoid; }
 </style>
 </head>
 <body>
@@ -39,18 +41,39 @@
 <p>O BrewSight reúne em uma tela os registros de qualidade da produção de cerveja pilsen da Cervejaria Steinbach. Com ele você acompanha quantas leituras foram aprovadas, encontra as que saíram do limite e exporta os dados para análise.</p>
 <p>Cada <strong>leitura</strong> é um registro do processo em um momento: etapa, turno, situação e medições como temperatura, pressão e oxigênio. Os dados disponíveis vão de 01/02/2026 a 16/05/2026.</p>
 
-<h2>2. Como navegar</h2>
-<p>Abra o endereço do BrewSight no navegador. O menu no alto da tela leva às duas áreas do sistema:</p>
+<h2>2. Como entrar</h2>
+<ol>
+  <li>Abra o endereço do BrewSight no navegador.</li>
+  <li>Digite seu e-mail e sua senha.</li>
+  <li>Clique em <strong>Entrar</strong>.</li>
+</ol>
+<figure class="estreita">
+  <img src="img/login.png" alt="Tela de login com campos de e-mail e senha">
+  <figcaption>Figura 1. Tela de login.</figcaption>
+</figure>
+<p>Seu nome e perfil aparecem no alto da tela. Para terminar, clique em <strong>Sair</strong>. O acesso também termina ao fechar a aba ou depois de 8 horas, e aí basta entrar de novo.</p>
+
+<h3>O que cada perfil pode fazer</h3>
+<table>
+  <tr><th>Função</th><th>Operacional</th><th>Gestor</th><th>Administrador</th></tr>
+  <tr><td>Consultar o Dashboard e as Leituras</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+  <tr><td>Exportar dados em CSV</td><td>Não</td><td>Sim</td><td>Sim</td></tr>
+  <tr><td>Ver a lista de usuários</td><td>Não</td><td>Não</td><td>Sim</td></tr>
+</table>
+
+<h2>3. Como navegar</h2>
+<p>O menu no alto da tela leva às áreas do sistema:</p>
 <ul>
   <li><strong>Dashboard:</strong> o resumo da produção em indicadores e gráficos.</li>
   <li><strong>Leituras:</strong> a lista completa dos registros.</li>
+  <li><strong>Usuários:</strong> as pessoas com acesso. Aparece só para o Administrador.</li>
 </ul>
 <p>A interface se adapta a computador, tablet e celular. Em telas pequenas, deslize a tabela de leituras para o lado para ver todas as colunas.</p>
 
-<h2>3. Dashboard</h2>
+<h2>4. Dashboard</h2>
 <figure>
   <img src="img/dashboard.png" alt="Tela do Dashboard com quatro indicadores e dois gráficos">
-  <figcaption>Figura 1. Dashboard sem filtros.</figcaption>
+  <figcaption>Figura 2. Dashboard sem filtros.</figcaption>
 </figure>
 <table>
   <tr><th>Indicador</th><th>O que mostra</th></tr>
@@ -61,7 +84,7 @@
 </table>
 <p>O gráfico <strong>Leituras por status</strong> compara as quantidades de cada situação. O gráfico <strong>Temperatura média por etapa</strong> mostra a média em °C na ordem do processo. Passe o mouse sobre uma barra para ver o valor.</p>
 
-<h2>4. Filtrar os dados</h2>
+<h2>5. Filtrar os dados</h2>
 <p>Os filtros ficam no alto do Dashboard e da tela de Leituras, e a tela atualiza assim que um deles muda.</p>
 <ol>
   <li>Em <strong>Etapa</strong>, escolha Brassagem, Fermentação, Maturação, Envase ou Todas.</li>
@@ -70,14 +93,14 @@
 </ol>
 <figure>
   <img src="img/filtros.png" alt="Dashboard filtrado pela etapa Envase em março de 2026">
-  <figcaption>Figura 2. Indicadores de Envase em março de 2026.</figcaption>
+  <figcaption>Figura 3. Indicadores de Envase em março de 2026.</figcaption>
 </figure>
 <p>Cada tela guarda seus próprios filtros. Se nenhum registro combinar com a escolha, o sistema avisa: amplie o período ou limpe os filtros.</p>
 
-<h2>5. Leituras</h2>
+<h2>6. Leituras</h2>
 <figure>
   <img src="img/leituras.png" alt="Tabela de leituras com um valor destacado fora do limite">
-  <figcaption>Figura 3. Lista de leituras com um valor fora do limite em destaque.</figcaption>
+  <figcaption>Figura 4. Lista de leituras com um valor fora do limite em destaque.</figcaption>
 </figure>
 <p>A lista mostra 20 registros por página, do mais recente ao mais antigo. Use <strong>Anterior</strong> e <strong>Próxima</strong>, no fim da tabela, para mudar de página.</p>
 
@@ -102,28 +125,38 @@
 <p>Em <strong>Buscar por código</strong>, digite o número da leitura e clique em <strong>Abrir</strong>. Se o código não existir, o sistema avisa.</p>
 
 <h3>Exportar os dados</h3>
-<p>Clique em <strong>Exportar CSV</strong> para baixar o arquivo <code>leituras-brewsight.csv</code>. Ele traz todos os registros dos filtros aplicados, não só a página visível, e abre em colunas no Excel.</p>
+<p>Disponível para os perfis Gestor e Administrador. Clique em <strong>Exportar CSV</strong> para baixar o arquivo <code>leituras-brewsight.csv</code>. Ele traz todos os registros dos filtros aplicados, não só a página visível, e abre em colunas no Excel.</p>
 
-<h2 class="quebra">6. Detalhe da leitura</h2>
+<h2>7. Detalhe da leitura</h2>
 <p>Na lista, clique no número da coluna <strong>ID</strong>. A tela mostra a situação da leitura, os alarmes e todas as medições, com destaque para o que saiu do limite.</p>
 <figure>
   <img src="img/detalhe.png" alt="Detalhe da leitura 14, reprovada, com oxigênio destacado">
-  <figcaption>Figura 4. Leitura 14: reprovada, com oxigênio acima do limite.</figcaption>
+  <figcaption>Figura 5. Leitura 14: reprovada, com oxigênio acima do limite.</figcaption>
 </figure>
 <p>Para retornar, clique em <strong>Voltar para leituras</strong>.</p>
 
-<h2>7. Problemas comuns</h2>
+<h2>8. Usuários</h2>
+<p>O Administrador vê em <strong>Usuários</strong> o nome, o e-mail, o perfil e a situação de cada pessoa. Um usuário inativo não consegue entrar.</p>
+<figure>
+  <img src="img/usuarios.png" alt="Lista de usuários com nome, e-mail, perfil e situação">
+  <figcaption>Figura 6. Lista de usuários.</figcaption>
+</figure>
+
+<h2>9. Problemas comuns</h2>
 <table>
   <tr><th>Mensagem</th><th>O que fazer</th></tr>
+  <tr><td>E-mail ou senha incorretos</td><td>Confira os dados digitados. Se o erro continuar, peça ajuda ao Administrador.</td></tr>
+  <tr><td>Voltei para a tela de login</td><td>Seu acesso terminou. Entre de novo.</td></tr>
+  <tr><td>Acesso restrito</td><td>Seu perfil não permite usar esta tela.</td></tr>
   <tr><td>Não foi possível carregar…</td><td>O sistema não conseguiu falar com o servidor. Atualize a página e, se continuar, avise o suporte.</td></tr>
   <tr><td>Nenhuma leitura encontrada</td><td>Amplie o período ou clique em Limpar.</td></tr>
   <tr><td>A leitura não existe</td><td>Confira o código digitado.</td></tr>
   <tr><td>Exportação não concluída</td><td>Tente de novo em instantes.</td></tr>
 </table>
 
-<h2>8. O que esta versão ainda não tem</h2>
+<h2>10. O que esta versão ainda não tem</h2>
 <ul>
-  <li>Login e perfis de acesso.</li>
+  <li>Cadastro e edição de usuários pela tela.</li>
   <li>Filtros por planta, linha e equipamento.</li>
   <li>OEE, paradas, consumo de utilidades, comparativo de plantas e consulta por lote.</li>
 </ul>

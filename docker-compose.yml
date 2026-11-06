@@ -9,7 +9,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-brewsight}
     volumes:
       - dados:/var/lib/mysql
-      - ./M2/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - ./M2/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro
+      - ./M2/usuarios_teste.sql:/docker-entrypoint-initdb.d/2-usuarios_teste.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
@@ -40,6 +41,7 @@ services:
       DB_USER: root
       DB_PASSWORD: ${DB_PASSWORD:-brewsight}
       CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
+      JWT_SEGREDO: ${JWT_SEGREDO:-}
     depends_on:
       carga:
         condition: service_completed_successfully

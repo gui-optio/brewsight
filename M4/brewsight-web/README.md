@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:3000. O Next repassa `/api` para `http://localhost:8080`.
+Abra http://localhost:3000 e entre com um usuário de `M2/usuarios_teste.sql`. O Next repassa `/api` para `http://localhost:8080`.
 Para usar outra API: `API_LOCAL=http://endereco:8080 npm run dev`.
 
 ## Gerar o site para o S3

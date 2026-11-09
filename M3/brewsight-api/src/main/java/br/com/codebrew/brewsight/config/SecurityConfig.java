@@ -1,8 +1,6 @@
 package br.com.codebrew.brewsight.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,12 +23,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
 
 @Configuration
 public class SecurityConfig {
-
-    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     // quem pode fazer o quê: a regra mais específica vem primeiro
     @Bean
@@ -69,15 +64,10 @@ public class SecurityConfig {
     // a chave assina os tokens: quem a tiver consegue se passar por qualquer usuário
     @Bean
     SecretKey chaveDoToken(@Value("${app.jwt.segredo}") String segredo) {
-        byte[] bytes = segredo.getBytes(StandardCharsets.UTF_8);
-        if (segredo.isBlank()) {
-            log.warn("JWT_SEGREDO não definido: usando chave temporária, os logins caem ao reiniciar a API");
-            bytes = new byte[32];
-            new SecureRandom().nextBytes(bytes);
-        } else if (bytes.length < 32) {
-            throw new IllegalStateException("JWT_SEGREDO precisa ter pelo menos 32 caracteres");
+        if (segredo.length() < 32) {
+            throw new IllegalStateException("A chave do token precisa ter pelo menos 32 caracteres");
         }
-        return new SecretKeySpec(bytes, "HmacSHA256");
+        return new SecretKeySpec(segredo.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
     @Bean

@@ -22,10 +22,6 @@ public class AuthService {
     // o token dura um turno de trabalho
     static final Duration VALIDADE = Duration.ofHours(8);
 
-    // conferido quando o e-mail não existe, para a resposta demorar o mesmo tempo
-    // e não revelar quais e-mails têm cadastro
-    private static final String HASH_FALSO = "$2y$10$1SxFM1hQEuCY0OGOIFg7T.LjqRXq3NglgCRSnlyp8Ycy1MMBNwW86";
-
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder codificador;
     private final JwtEncoder criadorDeToken;
@@ -43,10 +39,13 @@ public class AuthService {
         }
 
         Optional<Usuario> usuario = usuarioRepository.findByEmail(login.email());
-        String hash = usuario.map(Usuario::getSenhaHash).orElse(HASH_FALSO);
-        boolean senhaCorreta = codificador.matches(login.senha(), hash);
-
-        return usuario.filter(u -> senhaCorreta && u.getAtivo()).map(this::criarSessao);
+        if (usuario.isEmpty() || !usuario.get().getAtivo()) {
+            return Optional.empty();
+        }
+        if (!codificador.matches(login.senha(), usuario.get().getSenhaHash())) {
+            return Optional.empty();
+        }
+        return Optional.of(criarSessao(usuario.get()));
     }
 
     private LoginResponse criarSessao(Usuario usuario) {

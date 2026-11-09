@@ -41,7 +41,6 @@ services:
       DB_USER: root
       DB_PASSWORD: ${DB_PASSWORD:-brewsight}
       CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
-      JWT_SEGREDO: ${JWT_SEGREDO:-}
     depends_on:
       carga:
         condition: service_completed_successfully

@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // passa pela configuração real de segurança, com tokens assinados de verdade
 @WebMvcTest({LeituraController.class, UsuarioController.class, AuthController.class})
 @Import({SecurityConfig.class, CorsConfig.class})
-@TestPropertySource(properties = {"app.cors.origens=http://site.teste", "app.jwt.segredo="})
+@TestPropertySource(properties = {"app.cors.origens=http://site.teste", "app.jwt.segredo=chave-de-teste-com-mais-de-32-caracteres"})
 class RegrasDeAcessoTest {
 
     @Autowired private MockMvc mvc;

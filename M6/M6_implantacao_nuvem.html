@@ -1,0 +1,326 @@
+<title>Implantação em Nuvem BrewSight</title>
+<style>
+  :root{ color-scheme: light; }
+  *{box-sizing:border-box}
+  body{background:#ffffff; color:#000000;
+       font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:1.55;
+       -webkit-font-smoothing:antialiased}
+  .page{max-width:860px; margin:0 auto; padding:0 28px 80px; background:#ffffff}
+
+  .runhead{border-bottom:1px solid #999; padding:18px 0 10px; font-size:12px; color:#444; line-height:1.6}
+
+  .cover{text-align:center; padding:56px 0 44px; border-bottom:1px solid #999}
+  h1{font-size:26px; font-weight:bold; margin:0 0 6px; letter-spacing:.01em}
+  .cover .p2{font-size:20px; font-weight:bold; margin:0 0 4px}
+  .cover .p3{font-size:15px; margin:0}
+  .cover .place{margin:44px 0 0; font-size:14px; line-height:1.7}
+
+  table.fields{border-collapse:collapse; margin:36px auto 0; width:100%; max-width:560px; text-align:left}
+  table.fields th{width:170px; border:1px solid #999; padding:7px 10px; font-size:13px; font-weight:bold; background:#f0f0f0; vertical-align:top}
+  table.fields td{border:1px solid #999; padding:7px 10px; font-size:13px; vertical-align:top}
+
+  h2{font-size:17px; font-weight:bold; margin:34px 0 10px; padding-bottom:5px; border-bottom:1px solid #999}
+  h3{font-size:14px; font-weight:bold; margin:20px 0 7px}
+  p{margin:0 0 11px}
+  ul,ol{margin:0 0 11px; padding-left:22px}
+  li{margin-bottom:5px}
+  section:first-of-type h2{margin-top:30px}
+
+  .tw{overflow-x:auto; margin:12px 0 16px}
+  table.d{border-collapse:collapse; width:100%; min-width:560px; font-size:12.5px}
+  table.d th{border:1px solid #999; background:#f0f0f0; padding:7px 9px; text-align:left; font-weight:bold; vertical-align:top}
+  table.d td{border:1px solid #999; padding:7px 9px; vertical-align:top; line-height:1.45}
+  table.d td.n{white-space:nowrap}
+
+  ol.toc{padding-left:22px}
+  ol.toc li{margin-bottom:3px}
+  a{color:#000}
+
+  figure{margin:14px 0 16px}
+  figure .svgbox{overflow-x:auto}
+  svg{display:block; margin:0 auto; max-width:100%; height:auto; color:#000}
+  figcaption{margin-top:8px; font-size:12px; color:#444; text-align:center}
+  .dg-box{fill:#ffffff; stroke:#000; stroke-width:1}
+  .dg-t{font-family:Arial,Helvetica,sans-serif; font-size:12.5px; font-weight:bold; fill:#000}
+  .dg-s{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#333}
+  .dg-l{font-family:Arial,Helvetica,sans-serif; font-size:10px; fill:#333}
+  .dg-cloud{fill:none; stroke:#000; stroke-width:1; stroke-dasharray:5 4}
+  .dg-cloud-t{font-family:Arial,Helvetica,sans-serif; font-size:10.5px; fill:#000}
+  .dg-arrow{stroke:#000; stroke-width:1.1; fill:none}
+
+  footer{border-top:1px solid #999; margin-top:34px; padding-top:14px; font-size:12px; color:#444; line-height:1.6}
+
+  @page{ size:A4; margin:18mm 15mm; }
+  @media print{
+    body{font-size:10.5pt; line-height:1.45}
+    .page{max-width:none; padding:0}
+    .runhead{border-bottom:1px solid #999}
+    .cover{page-break-after:always; border-bottom:none; padding:70px 0 0}
+    .cover .place{margin-top:60px}
+    h2{font-size:13pt; page-break-after:avoid}
+    h3{font-size:11pt; page-break-after:avoid}
+    h2, h3{page-break-inside:avoid}
+    p, li{orphans:3; widows:3}
+    .tw{overflow:visible}
+    table.d{min-width:0; font-size:9pt; page-break-inside:auto}
+    table.d th, table.d td{padding:4px 6px}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    figure{page-break-inside:avoid}
+    svg{max-height:180mm}
+    a{text-decoration:none}
+    footer{page-break-inside:avoid}
+  }
+ pre{background:#f5f5f5; border:1px solid #ccc; padding:10px 12px; font-size:12px; overflow-x:auto; line-height:1.4}
+ code{font-family:Menlo,Consolas,monospace; font-size:.92em}
+ @media print{ pre{font-size:8.5pt; page-break-inside:avoid} }
+ figure img{display:block; width:100%; height:auto; border:1px solid #999}
+ .dg-z{fill:none; stroke:#000; stroke-width:1; stroke-dasharray:3 3}
+ @media print{ figure img{max-height:120mm; width:auto; max-width:100%; margin:0 auto} }
+</style>
+
+<div class="page">
+
+  <p class="runhead">Projeto Integrador | Factory Insight<br>Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas<br>UniSENAI SP</p>
+
+  <header class="cover">
+    <h1>IMPLANTAÇÃO EM NUVEM</h1>
+    <p class="p2">BrewSight &ndash; Cervejaria Steinbach S.A.</p>
+    <p class="p3">Etapa 6 &ndash; Implantação em Nuvem (M6)</p>
+
+    <table class="fields">
+      <tr><th>Equipe</th><td>CodeBrew</td></tr>
+      <tr><th>Integrantes</th><td>Guilherme Melo Freitas<br>Enzo Schmitt Lima<br>Felipe Pereira Novais</td></tr>
+      <tr><th>Turma</th><td>Turma A</td></tr>
+      <tr><th>Professor(a)</th><td>Prof. Dr. Bruno Luis Soares de Lima</td></tr>
+      <tr><th>Versão</th><td>1.0</td></tr>
+      <tr><th>Data de entrega</th><td>09/11/2026</td></tr>
+    </table>
+
+    <p class="place">São Caetano do Sul &ndash; SP<br>2026</p>
+  </header>
+
+  <section>
+    <h2>1. Introdução</h2>
+    <p>Este documento registra a implantação do BrewSight na AWS. A interface foi publicada no
+    <b>Amazon S3</b>, a API roda em uma máquina virtual <b>Amazon EC2</b> e os dados ficam no banco
+    <b>Amazon RDS</b> criado na etapa M3. Com isso a aplicação funciona inteira na nuvem: qualquer pessoa
+    com o endereço abre o site, entra com o seu usuário e consulta os indicadores.</p>
+    <p>A implantação foi feita em 06/11/2026 no ambiente AWS Academy Learner Lab e testada de novo em
+    09/11/2026, depois de reiniciar o laboratório.</p>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>O quê</th><th>Endereço</th></tr></thead>
+        <tbody>
+          <tr><td>Site</td><td><code>http://brewsight-codebrew-2026.s3-website-us-east-1.amazonaws.com</code></td></tr>
+          <tr><td>API</td><td><code>http://32.193.29.100:8080</code></td></tr>
+          <tr><td>Documentação da API (Swagger)</td><td><code>http://32.193.29.100:8080/swagger-ui/index.html</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Arquitetura</h2>
+    <p>O navegador baixa o site do S3. Depois o próprio site chama a API na EC2, mandando o token
+    recebido no login. Só a API conversa com o banco: o RDS fica dentro da rede da AWS e não aceita
+    conexões vindas da internet.</p>
+    <figure>
+      <div class="svgbox">
+<svg viewBox="0 0 760 360" role="img" aria-label="Arquitetura do BrewSight na AWS: o navegador baixa o site no S3 e chama a API na EC2, que acessa o banco no RDS dentro da VPC.">
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+<rect class="dg-box" x="10" y="140" width="140" height="70"></rect>
+<text class="dg-t" x="80" y="168" text-anchor="middle">Navegador</text>
+<text class="dg-s" x="80" y="186" text-anchor="middle">usuário da cervejaria</text>
+<rect class="dg-cloud" x="215" y="12" width="535" height="336"></rect>
+<text class="dg-cloud-t" x="227" y="30">AWS · região us-east-1 (AWS Academy Learner Lab)</text>
+<rect class="dg-box" x="250" y="44" width="230" height="74"></rect>
+<text class="dg-t" x="365" y="66" text-anchor="middle">Amazon S3</text>
+<text class="dg-s" x="365" y="84" text-anchor="middle">site estático (Next.js)</text>
+<text class="dg-s" x="365" y="100" text-anchor="middle">bucket brewsight-codebrew-2026</text>
+<rect class="dg-z" x="235" y="148" width="500" height="186"></rect>
+<text class="dg-cloud-t" x="247" y="166">VPC padrão</text>
+<rect class="dg-box" x="255" y="190" width="200" height="86"></rect>
+<text class="dg-t" x="355" y="212" text-anchor="middle">Amazon EC2</text>
+<text class="dg-s" x="355" y="230" text-anchor="middle">t3.small · Docker</text>
+<text class="dg-s" x="355" y="246" text-anchor="middle">API Spring Boot, porta 8080</text>
+<text class="dg-s" x="355" y="262" text-anchor="middle">IP fixo 32.193.29.100</text>
+<text class="dg-l" x="355" y="294" text-anchor="middle">firewall brewsight-api-sg</text>
+<rect class="dg-box" x="525" y="190" width="195" height="86"></rect>
+<text class="dg-t" x="622" y="212" text-anchor="middle">Amazon RDS</text>
+<text class="dg-s" x="622" y="230" text-anchor="middle">MySQL 8.4 · db.t4g.micro</text>
+<text class="dg-s" x="622" y="246" text-anchor="middle">database-pi</text>
+<text class="dg-s" x="622" y="262" text-anchor="middle">sem acesso público</text>
+<text class="dg-l" x="622" y="294" text-anchor="middle">firewall brewsight-rds-sg</text>
+<path class="dg-arrow" d="M150,160 L248,90" marker-end="url(#seta)"></path>
+<text class="dg-l" x="150" y="112" text-anchor="end">1. baixa o site</text>
+<path class="dg-arrow" d="M150,192 L253,228" marker-end="url(#seta)"></path>
+<text class="dg-l" x="128" y="240">2. chama a API</text>
+<text class="dg-l" x="128" y="253">com o token</text>
+<path class="dg-arrow" d="M455,233 L523,233" marker-end="url(#seta)"></path>
+<text class="dg-l" x="489" y="225" text-anchor="middle">3. SQL</text>
+<text class="dg-l" x="489" y="250" text-anchor="middle">3306</text>
+</svg>
+      </div>
+      <figcaption>Figura 1 &ndash; Arquitetura do BrewSight na AWS.</figcaption>
+    </figure>
+
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Serviço</th><th>Recurso</th><th>Configuração</th></tr></thead>
+        <tbody>
+          <tr><td>Amazon S3</td><td>Bucket <code>brewsight-codebrew-2026</code></td><td>Hospedagem de site estático ligada. Leitura pública só dos arquivos do site.</td></tr>
+          <tr><td>Amazon EC2</td><td>Instância <code>brewsight-api</code></td><td>t3.small (2 vCPU, 2 GB), Amazon Linux 2023, disco de 16 GB, Docker.</td></tr>
+          <tr><td>Elastic IP</td><td><code>32.193.29.100</code></td><td>IP fixo da EC2, para o endereço da API não mudar quando o laboratório reinicia.</td></tr>
+          <tr><td>Amazon RDS</td><td><code>database-pi</code></td><td>MySQL 8.4, db.t4g.micro, 20 GB, zona us-east-1a, sem acesso público.</td></tr>
+          <tr><td>Security Group</td><td><code>brewsight-api-sg</code></td><td>Porta 8080 aberta para a internet; porta 22 (SSH) só para o IP da equipe.</td></tr>
+          <tr><td>Security Group</td><td><code>brewsight-rds-sg</code></td><td>Porta 3306 aceita só quem está no <code>brewsight-api-sg</code>, ou seja, a EC2.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Passo a passo da implantação</h2>
+    <p>Todos os recursos foram criados pelo AWS CLI, com as credenciais temporárias do laboratório.
+    Os comandos abaixo estão simplificados; os valores entre &lt;&gt; mudam em cada conta.</p>
+
+    <h3>3.1 Rede e segurança</h3>
+    <p>Foram criados dois Security Groups, um para a API e outro para o banco. A regra do banco aponta
+    para o grupo da API, e não para um IP: assim, mesmo que o IP interno da EC2 mude, ela continua
+    tendo acesso.</p>
+<pre><code>aws ec2 create-security-group --group-name brewsight-api-sg ...
+aws ec2 authorize-security-group-ingress --group-id &lt;sg-api&gt; --protocol tcp --port 8080 --cidr 0.0.0.0/0
+aws ec2 authorize-security-group-ingress --group-id &lt;sg-api&gt; --protocol tcp --port 22 --cidr &lt;ip-da-equipe&gt;/32
+aws ec2 create-security-group --group-name brewsight-rds-sg ...
+aws ec2 authorize-security-group-ingress --group-id &lt;sg-rds&gt; --protocol tcp --port 3306 --source-group &lt;sg-api&gt;</code></pre>
+
+    <h3>3.2 Máquina virtual (EC2)</h3>
+    <p>A instância foi criada com um script de inicialização que instala o Docker e o cliente MySQL.
+    Em seguida recebeu um Elastic IP.</p>
+<pre><code>aws ec2 run-instances --image-id &lt;amazon-linux-2023&gt; --instance-type t3.small \
+  --key-name brewsight-ec2 --security-group-ids &lt;sg-api&gt; \
+  --iam-instance-profile Name=LabInstanceProfile --user-data file://instala-docker.sh
+aws ec2 allocate-address --domain vpc
+aws ec2 associate-address --instance-id &lt;id-da-ec2&gt; --allocation-id &lt;id-do-ip&gt;</code></pre>
+
+    <h3>3.3 Banco de dados (RDS)</h3>
+    <p>O banco da M3 foi reaproveitado, com as 9 tabelas e as 5.000 leituras. Ele foi trocado para o
+    Security Group novo e o acesso público foi desligado, como pede o RNF-06. Depois, a partir da EC2,
+    foram cadastrados os três usuários de acesso (Administrador, Gestor e Operacional), com senha
+    guardada em BCrypt.</p>
+<pre><code>aws rds modify-db-instance --db-instance-identifier database-pi \
+  --vpc-security-group-ids &lt;sg-rds&gt; --no-publicly-accessible --apply-immediately</code></pre>
+
+    <h3>3.4 API (EC2 com Docker)</h3>
+    <p>O código da API foi copiado para a EC2 e a imagem foi construída com o mesmo
+    <code>Dockerfile</code> usado no ambiente local. As configurações ficam em um arquivo de ambiente
+    na própria EC2, fora do repositório: endereço e senha do banco, chave de assinatura dos tokens
+    (<code>JWT_SEGREDO</code>) e o endereço do site autorizado pelo CORS (<code>CORS_ORIGENS</code>).</p>
+<pre><code>docker build -t brewsight-api .
+docker run -d --name api --restart unless-stopped -p 8080:8080 \
+  --env-file ~/brewsight.env brewsight-api</code></pre>
+    <p>A opção <code>--restart unless-stopped</code> faz a API voltar sozinha quando a EC2 é religada.</p>
+
+    <h3>3.5 Site (S3)</h3>
+    <p>O Next.js gera o site estático na pasta <code>out/</code>, já apontando para o endereço da API.
+    Depois o bucket recebe a configuração de site, uma política que libera só a leitura dos arquivos,
+    e os arquivos são enviados.</p>
+<pre><code>NEXT_PUBLIC_API_URL=http://32.193.29.100:8080 npm run build
+aws s3api create-bucket --bucket brewsight-codebrew-2026
+aws s3api put-bucket-policy --bucket brewsight-codebrew-2026 --policy &lt;leitura-publica-s3:GetObject&gt;
+aws s3 website s3://brewsight-codebrew-2026 --index-document index.html --error-document 404.html
+aws s3 sync out s3://brewsight-codebrew-2026 --delete</code></pre>
+  </section>
+
+  <section>
+    <h2>4. Segurança aplicada</h2>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Medida</th><th>Como foi feita</th></tr></thead>
+        <tbody>
+          <tr><td>Banco fora da internet (RNF-06)</td><td>Acesso público do RDS desligado e porta 3306 liberada só para a EC2. Antes da M6 a porta estava aberta para qualquer IP.</td></tr>
+          <tr><td>SSH restrito</td><td>Porta 22 da EC2 liberada só para o IP da equipe, com chave própria.</td></tr>
+          <tr><td>Login com perfis</td><td>Toda rota da API exige token. Operacional consulta, Gestor também exporta e Administrador também vê os usuários. Quem bloqueia é a API, não a tela.</td></tr>
+          <tr><td>Senhas</td><td>Guardadas com BCrypt, nunca em texto. As senhas de teste do ambiente local não valem na AWS.</td></tr>
+          <tr><td>CORS</td><td>A API só aceita chamadas de navegador vindas do endereço do site no S3.</td></tr>
+          <tr><td>Segredos fora do GitHub</td><td>Senha do banco e chave dos tokens ficam só na EC2. O repositório não guarda senhas, chaves nem o endereço do banco.</td></tr>
+          <tr><td>Site só leitura</td><td>A política do bucket libera apenas <code>s3:GetObject</code>: ninguém de fora consegue alterar ou apagar arquivos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Testes na nuvem</h2>
+    <p>Os testes foram feitos de fora da AWS, como um usuário real, e repetidos em um navegador
+    automatizado (Playwright) no endereço do S3.</p>
+    <div class="tw">
+      <table class="d">
+        <thead><tr><th>Teste</th><th>Resultado esperado</th><th>Resultado</th></tr></thead>
+        <tbody>
+          <tr><td>Abrir o site sem login</td><td>Redireciona para a tela de login</td><td>OK</td></tr>
+          <tr><td>Login dos três perfis</td><td>Recebe o token e o perfil correto</td><td>OK</td></tr>
+          <tr><td>Senha errada ou senha de teste local</td><td>401</td><td>OK</td></tr>
+          <tr><td>Chamar a API sem token</td><td>401</td><td>OK</td></tr>
+          <tr><td>Operacional exporta CSV ou vê usuários</td><td>403</td><td>OK</td></tr>
+          <tr><td>Gestor exporta CSV / vê usuários</td><td>200 / 403</td><td>OK</td></tr>
+          <tr><td>Administrador exporta CSV / vê usuários</td><td>200 / 200</td><td>OK</td></tr>
+          <tr><td>Indicadores no banco da AWS</td><td>5.000 leituras, 84,52% aprovadas, 293 com alarme, iguais ao notebook</td><td>OK</td></tr>
+          <tr><td>Dashboard, leituras, detalhe e exportação no site</td><td>Telas carregam com os dados do RDS</td><td>OK</td></tr>
+          <tr><td>Chamada de outro site (CORS)</td><td>Recusada (403)</td><td>OK</td></tr>
+          <tr><td>Conexão direta na porta 3306 do banco pela internet</td><td>Sem resposta</td><td>OK</td></tr>
+          <tr><td>Reiniciar o laboratório</td><td>EC2 e API voltam sozinhas</td><td>OK (09/11/2026)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Funcionamento no AWS Academy</h2>
+    <p>O Learner Lab tem regras próprias que afetam o projeto:</p>
+    <ul>
+      <li><b>Sessões:</b> a EC2 fica ligada só enquanto o laboratório está iniciado. Para usar ou apresentar
+      o sistema, é preciso clicar em <i>Start Lab</i> antes. A API volta sozinha quando a EC2 liga.</li>
+      <li><b>Credenciais temporárias:</b> as chaves de acesso mudam a cada sessão, então qualquer
+      automação precisa recebê-las de novo.</li>
+      <li><b>Crédito:</b> a conta tem US$ 50. Até 06/11/2026 foram usados US$ 10. Para economizar, um
+      segundo banco criado por engano na M3 (<code>database-1</code>) foi apagado, com um snapshot
+      guardado. A estimativa até a entrega final, com tudo ligado o tempo todo, é de cerca de US$ 33.</li>
+      <li><b>Serviços bloqueados:</b> a conta do laboratório não tem permissão nem para consultar o CloudFront,
+      serviço que daria HTTPS ao site.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. Limitações e próximos passos</h2>
+    <ul>
+      <li><b>Sem HTTPS:</b> site e API usam HTTP. Senha e token trafegam sem criptografia. Em uma
+      implantação real, o site ficaria atrás do CloudFront e a API atrás de um balanceador com
+      certificado.</li>
+      <li><b>Sem limite de tentativas de login:</b> a API ainda não bloqueia quem erra a senha muitas vezes.</li>
+      <li><b>Deploy manual:</b> atualizar a API ou o site ainda é feito por comandos. A automação do
+      deploy é o objetivo da etapa M7, junto com o GitHub Actions que já testa e compila o projeto.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>8. Evidências</h2>
+    <p>Prints tirados em 09/11/2026. O ID da conta AWS e o e-mail do usuário do laboratório foram ocultados.</p>
+    <figure><img src="prints/01-ec2-instancia.png" alt="Figura 2 &ndash; EC2 brewsight-api ligada, com as verificações de saúde aprovadas e o IP fixo."><figcaption>Figura 2 &ndash; EC2 brewsight-api ligada, com as verificações de saúde aprovadas e o IP fixo.</figcaption></figure>
+    <figure><img src="prints/02-rds-conectividade.png" alt="Figura 3 &ndash; Regras do banco database-pi: entrada só a partir do Security Group da EC2."><figcaption>Figura 3 &ndash; Regras do banco database-pi: entrada só a partir do Security Group da EC2.</figcaption></figure>
+    <figure><img src="prints/03-firewall-rds.png" alt="Figura 4 &ndash; Security Group brewsight-rds-sg com a porta 3306 liberada só para brewsight-api-sg."><figcaption>Figura 4 &ndash; Security Group brewsight-rds-sg com a porta 3306 liberada só para brewsight-api-sg.</figcaption></figure>
+    <figure><img src="prints/04-s3-site-estatico.png" alt="Figura 5 &ndash; Bucket com hospedagem de site estático ligada e o endereço do site."><figcaption>Figura 5 &ndash; Bucket com hospedagem de site estático ligada e o endereço do site.</figcaption></figure>
+    <figure><img src="prints/05-site-login.png" alt="Figura 6 &ndash; Tela de login no site publicado no S3."><figcaption>Figura 6 &ndash; Tela de login no site publicado no S3.</figcaption></figure>
+    <figure><img src="prints/06-site-dashboard.png" alt="Figura 7 &ndash; Dashboard com os dados do RDS, acessado como Administrador."><figcaption>Figura 7 &ndash; Dashboard com os dados do RDS, acessado como Administrador.</figcaption></figure>
+    <figure><img src="prints/07-site-leituras.png" alt="Figura 8 &ndash; Tela de leituras com destaque de desvio e exportação."><figcaption>Figura 8 &ndash; Tela de leituras com destaque de desvio e exportação.</figcaption></figure>
+    <figure><img src="prints/08-api-swagger.png" alt="Figura 9 &ndash; Documentação da API (Swagger) rodando na EC2."><figcaption>Figura 9 &ndash; Documentação da API (Swagger) rodando na EC2.</figcaption></figure>
+  </section>
+
+  <footer>
+    Projeto Integrador | Factory Insight &ndash; Implantação em Nuvem &ndash; Versão 1.0<br>
+    Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas &ndash; UniSENAI SP
+  </footer>
+</div>
+</body>
+</html>

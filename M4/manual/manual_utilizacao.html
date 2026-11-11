@@ -34,7 +34,7 @@
   <p class="sub">Manual de utilização da interface</p>
   <p>Equipe CodeBrew: Enzo Schmitt Lima, Felipe Pereira Novais e Guilherme Melo Freitas</p>
   <p>Projeto Integrador · 2º semestre de ADS · UniSENAI São Caetano do Sul</p>
-  <p>Versão 1.0 · novembro de 2026</p>
+  <p>Versão 1.1 · novembro de 2026</p>
 </section>
 
 <h2>1. O que é o BrewSight</h2>
@@ -56,53 +56,56 @@
 <h3>O que cada perfil pode fazer</h3>
 <table>
   <tr><th>Função</th><th>Operacional</th><th>Gestor</th><th>Administrador</th></tr>
-  <tr><td>Consultar o Dashboard e as Leituras</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
+  <tr><td>Consultar o Painel e as Leituras</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
   <tr><td>Exportar dados em CSV</td><td>Não</td><td>Sim</td><td>Sim</td></tr>
-  <tr><td>Ver a lista de usuários</td><td>Não</td><td>Não</td><td>Sim</td></tr>
 </table>
 
 <h2>3. Como navegar</h2>
 <p>O menu no alto da tela leva às áreas do sistema:</p>
 <ul>
-  <li><strong>Dashboard:</strong> o resumo da produção em indicadores e gráficos.</li>
+  <li><strong>Painel:</strong> o resumo da produção em indicadores, gráficos e na linha de produção.</li>
   <li><strong>Leituras:</strong> a lista completa dos registros.</li>
-  <li><strong>Usuários:</strong> as pessoas com acesso. Aparece só para o Administrador.</li>
 </ul>
 <p>A interface se adapta a computador, tablet e celular. Em telas pequenas, deslize a tabela de leituras para o lado para ver todas as colunas.</p>
 
-<h2>4. Dashboard</h2>
+<h2>4. Painel</h2>
 <figure>
-  <img src="img/dashboard.png" alt="Tela do Dashboard com quatro indicadores e dois gráficos">
-  <figcaption>Figura 2. Dashboard sem filtros.</figcaption>
+  <img src="img/dashboard.png" alt="Painel com a caneca de aprovação, os indicadores, o gráfico de status e a linha de produção">
+  <figcaption>Figura 2. Painel sem filtros.</figcaption>
 </figure>
 <table>
   <tr><th>Indicador</th><th>O que mostra</th></tr>
   <tr><td>Leituras</td><td>Total de registros no período e na etapa escolhidos.</td></tr>
-  <tr><td>Aprovadas</td><td>Percentual de leituras com status Aprovado.</td></tr>
+  <tr><td>Aprovação</td><td>Percentual de leituras com status Aprovado, mostrado como uma caneca enchendo.</td></tr>
   <tr><td>Reprovadas</td><td>Quantidade de leituras com status Reprovado.</td></tr>
   <tr><td>Com alarme</td><td>Quantidade de leituras com ao menos um alarme, e o percentual sobre o total.</td></tr>
 </table>
-<p>O gráfico <strong>Leituras por status</strong> compara as quantidades de cada situação. O gráfico <strong>Temperatura média por etapa</strong> mostra a média em °C na ordem do processo. Passe o mouse sobre uma barra para ver o valor.</p>
+<p>O gráfico <strong>Leituras por status</strong> compara as quantidades de cada situação; passe o mouse sobre uma barra para ver o valor. A <strong>Linha de produção</strong> mostra as quatro etapas na ordem do processo, cada uma com a temperatura média em °C e uma régua que indica se ela está dentro da faixa ideal.</p>
 
 <h2>5. Filtrar os dados</h2>
-<p>Os filtros ficam no alto do Dashboard e da tela de Leituras, e a tela atualiza assim que um deles muda.</p>
+<p>A tela atualiza assim que um filtro muda.</p>
 <ol>
-  <li>Em <strong>Etapa</strong>, escolha Brassagem, Fermentação, Maturação, Envase ou Todas.</li>
-  <li>Em <strong>De</strong> e <strong>Até</strong>, informe o período. Você pode preencher só uma das datas.</li>
-  <li>Para voltar a ver tudo, clique em <strong>Limpar</strong>.</li>
+  <li>Em <strong>Período</strong>, use as setas ‹ e › para passar de um mês para outro, ou clique no mês para abrir o calendário. Os meses com um ponto embaixo têm leituras registradas.</li>
+  <li>Para voltar a ver tudo, escolha <strong>Todo o período</strong> no calendário.</li>
+  <li>No Painel, clique em uma etapa da linha de produção para ver só ela. Para desfazer, clique no ✕ ao lado do nome da etapa, no alto da tela.</li>
+  <li>Na tela de Leituras, a etapa é escolhida nos botões de <strong>Etapa</strong>: Todas, Brassagem, Fermentação, Maturação ou Envase.</li>
 </ol>
+<figure style="width: 42%">
+  <img src="img/calendario.png" alt="Calendário do período aberto com março de 2026 escolhido">
+  <figcaption>Figura 3. Calendário do período.</figcaption>
+</figure>
 <figure>
-  <img src="img/filtros.png" alt="Dashboard filtrado pela etapa Envase em março de 2026">
-  <figcaption>Figura 3. Indicadores de Envase em março de 2026.</figcaption>
+  <img src="img/filtros.png" alt="Painel filtrado pela etapa Envase em março de 2026">
+  <figcaption>Figura 4. Painel com a etapa Envase em março de 2026.</figcaption>
 </figure>
 <p>Cada tela guarda seus próprios filtros. Se nenhum registro combinar com a escolha, o sistema avisa: amplie o período ou limpe os filtros.</p>
 
 <h2>6. Leituras</h2>
 <figure>
   <img src="img/leituras.png" alt="Tabela de leituras com um valor destacado fora do limite">
-  <figcaption>Figura 4. Lista de leituras com um valor fora do limite em destaque.</figcaption>
+  <figcaption>Figura 5. Lista de leituras com um valor fora do limite em destaque.</figcaption>
 </figure>
-<p>A lista mostra 20 registros por página, do mais recente ao mais antigo. Use <strong>Anterior</strong> e <strong>Próxima</strong>, no fim da tabela, para mudar de página.</p>
+<p>A lista vai do registro mais recente ao mais antigo. Role a tabela para baixo e as próximas leituras são carregadas sozinhas, de 30 em 30. O rodapé mostra quantas já estão na lista e o total.</p>
 
 <h3>Status</h3>
 <table>
@@ -125,38 +128,30 @@
 <p>Em <strong>Buscar por código</strong>, digite o número da leitura e clique em <strong>Abrir</strong>. Se o código não existir, o sistema avisa.</p>
 
 <h3>Exportar os dados</h3>
-<p>Disponível para os perfis Gestor e Administrador. Clique em <strong>Exportar CSV</strong> para baixar o arquivo <code>leituras-brewsight.csv</code>. Ele traz todos os registros dos filtros aplicados, não só a página visível, e abre em colunas no Excel.</p>
+<p>Disponível para os perfis Gestor e Administrador. Clique em <strong>Exportar CSV</strong> para baixar o arquivo <code>leituras-brewsight.csv</code>. Ele traz todos os registros dos filtros aplicados, não só as que estão na lista, e abre em colunas no Excel.</p>
 
 <h2>7. Detalhe da leitura</h2>
 <p>Na lista, clique no número da coluna <strong>ID</strong>. A tela mostra a situação da leitura, os alarmes e todas as medições, com destaque para o que saiu do limite.</p>
 <figure>
   <img src="img/detalhe.png" alt="Detalhe da leitura 14, reprovada, com oxigênio destacado">
-  <figcaption>Figura 5. Leitura 14: reprovada, com oxigênio acima do limite.</figcaption>
+  <figcaption>Figura 6. Leitura 14: reprovada, com oxigênio acima do limite.</figcaption>
 </figure>
 <p>Para retornar, clique em <strong>Voltar para leituras</strong>.</p>
 
-<h2>8. Usuários</h2>
-<p>O Administrador vê em <strong>Usuários</strong> o nome, o e-mail, o perfil e a situação de cada pessoa. Um usuário inativo não consegue entrar.</p>
-<figure>
-  <img src="img/usuarios.png" alt="Lista de usuários com nome, e-mail, perfil e situação">
-  <figcaption>Figura 6. Lista de usuários.</figcaption>
-</figure>
-
-<h2>9. Problemas comuns</h2>
+<h2>8. Problemas comuns</h2>
 <table>
   <tr><th>Mensagem</th><th>O que fazer</th></tr>
   <tr><td>E-mail ou senha incorretos</td><td>Confira os dados digitados. Se o erro continuar, peça ajuda ao Administrador.</td></tr>
   <tr><td>Voltei para a tela de login</td><td>Seu acesso terminou. Entre de novo.</td></tr>
-  <tr><td>Acesso restrito</td><td>Seu perfil não permite usar esta tela.</td></tr>
   <tr><td>Não foi possível carregar…</td><td>O sistema não conseguiu falar com o servidor. Atualize a página e, se continuar, avise o suporte.</td></tr>
-  <tr><td>Nenhuma leitura encontrada</td><td>Amplie o período ou clique em Limpar.</td></tr>
+  <tr><td>Nenhuma leitura encontrada</td><td>Amplie o período ou escolha outra etapa.</td></tr>
   <tr><td>A leitura não existe</td><td>Confira o código digitado.</td></tr>
   <tr><td>Exportação não concluída</td><td>Tente de novo em instantes.</td></tr>
 </table>
 
-<h2>10. O que esta versão ainda não tem</h2>
+<h2>9. O que esta versão ainda não tem</h2>
 <ul>
-  <li>Cadastro e edição de usuários pela tela.</li>
+  <li>Lista, cadastro e edição de usuários pela tela.</li>
   <li>Filtros por planta, linha e equipamento.</li>
   <li>OEE, paradas, consumo de utilidades, comparativo de plantas e consulta por lote.</li>
 </ul>

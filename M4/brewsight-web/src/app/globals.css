@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
+/* Identidade BrewSight: creme de espuma, âmbar de cerveja, marrom de malte e cobre dos tanques. */
 :root {
   color-scheme: light;
-  --fundo: #f4f3ef;
-  --superficie: #fcfcfb;
-  --borda: #e3e2dc;
-  --texto: #0b0b0b;
-  --texto-2: #52514e;
-  --destaque: #a15c00;
+  --fundo: #f7f1e6;
+  --superficie: #fffcf6;
+  --borda: #e8dcc6;
+  --texto: #26190b;
+  --texto-2: #6e5a41;
+  --destaque: #9a5500;
+  --linha-hover: #fbf0dc;
+  --inox-1: #e4ddd1;
+  --inox-2: #f6f2ea;
+  --zona-ideal: #f1d79c;
+  /* cor dos gráficos: azul inox, separado do amarelo do status Observação */
   --serie-1: #2a78d6;
   --status-bom: #0ca30c;
   --status-atencao: #fab219;
   --status-critico: #d03b3b;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --fundo: #111110;
-    --superficie: #1a1a19;
-    --borda: #2f2f2d;
-    --texto: #f0efec;
-    --texto-2: #c3c2b7;
-    --destaque: #f0b24a;
-    --serie-1: #3987e5;
-  }
+  /* a cerveja: usada só como fundo, sempre com texto marrom por cima */
+  --cerveja-clara: #f3c35a;
+  --cerveja: #e3a028;
+  --cerveja-escura: #b86a0c;
+  --espuma: #fff8e8;
+  --cobre: #b4652a;
+  --malte: #1c130a;
 }
 
 @theme inline {
@@ -34,7 +34,35 @@
   --color-texto: var(--texto);
   --color-texto-2: var(--texto-2);
   --color-destaque: var(--destaque);
+  --color-cerveja: var(--cerveja);
+  --color-cerveja-clara: var(--cerveja-clara);
+  --color-cerveja-escura: var(--cerveja-escura);
+  --color-cobre: var(--cobre);
+  --color-status-critico: var(--status-critico);
+  --color-status-bom: var(--status-bom);
+  --color-espuma: #fff8e8;
+  --color-malte: #26190b;
+  --color-placa: var(--malte);
   --font-sans: var(--font-geist-sans);
+  --font-titulo: var(--font-fraunces);
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-sans), sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* duas fontes no sistema todo:
+   Fraunces (font-titulo) para a marca, títulos e números de destaque, com cara de rótulo de cerveja;
+   Geist (font-sans) para textos, rótulos, tabelas e formulários.
+   o eixo SOFT arredonda as serifas da Fraunces, como nos rótulos de cerveja artesanal */
+h1,
+h2,
+.font-titulo {
+  font-family: var(--font-titulo), serif;
+  font-variation-settings: "SOFT" 100;
 }
 
 .desvio {
@@ -42,8 +70,540 @@
   font-weight: 600;
 }
 
-body {
-  background: var(--fundo);
-  color: var(--texto);
-  font-family: var(--font-sans), sans-serif;
+/* faixa de cerveja embaixo do cabeçalho, com o líquido correndo devagar */
+.faixa-cerveja {
+  height: 5px;
+  background: linear-gradient(90deg, var(--cerveja-escura), var(--cerveja), var(--cerveja-clara), var(--cerveja), var(--cerveja-escura));
+  background-size: 200% 100%;
+  animation: fluir 14s linear infinite;
+}
+
+@keyframes fluir {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* ---------- cerveja: login, copo e tanques ---------- */
+
+/* painel do login: um copo de pilsen visto de perto.
+   */
+.cerveja {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(90% 60% at 28% 22%, rgb(255 224 140 / 0.85), transparent 60%),
+    radial-gradient(70% 50% at 85% 95%, rgb(120 60 0 / 0.45), transparent 70%),
+    linear-gradient(180deg, #f6c44c 0%, #e5a024 38%, #c97b10 72%, #a35a07 100%);
+}
+
+/* reflexos do vidro: duas faixas de luz na vertical */
+.cerveja::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, transparent 6%, rgb(255 255 255 / 0.22) 9%, transparent 14%),
+    linear-gradient(90deg, transparent 17%, rgb(255 255 255 / 0.1) 18.5%, transparent 20%),
+    linear-gradient(90deg, transparent 88%, rgb(255 255 255 / 0.12) 92%, transparent 96%);
+}
+
+/* luz passando pelo líquido, mexendo bem devagar */
+.cerveja::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  background:
+    radial-gradient(30% 22% at 30% 40%, rgb(255 236 170 / 0.35), transparent 70%),
+    radial-gradient(25% 18% at 70% 65%, rgb(255 220 130 / 0.25), transparent 70%);
+  animation: brilho 16s ease-in-out infinite alternate;
+}
+
+@keyframes brilho {
+  to {
+    transform: translate(6%, -5%) scale(1.08);
+  }
+}
+
+/* gás carbônico: cada bolha é uma coluna da altura do painel que sobe por inteiro;
+   a bolha desenhada fica no topo da coluna e acelera, como no copo de verdade */
+.gas {
+  position: absolute;
+  top: 100%;
+  height: 100%;
+  width: var(--t);
+  animation: gas linear infinite;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+.gas::before {
+  content: "";
+  display: block;
+  width: var(--t);
+  height: var(--t);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.95) 0 18%, rgb(255 246 214 / 0.35) 40%, rgb(255 255 255 / 0.08) 68%);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.7), 0 0 2px rgb(255 240 200 / 0.4);
+  animation: oscilar 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes gas {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes oscilar {
+  to {
+    transform: translateX(3px);
+  }
+}
+
+/* textura bem fina por cima de tudo, para o painel não parecer chapado */
+.granulado {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* cartão com um toque de cerveja no canto */
+.cerveja-suave {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cerveja) 18%, var(--superficie)), var(--superficie) 65%);
+}
+
+/* colarinho: a espuma é um SVG (components/Espuma.tsx) que ocupa o topo do painel */
+.colarinho {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 1;
+}
+
+.espuma-copo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* algumas bolhas da espuma estouram e voltam, bem devagar */
+.estourar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: estourar 7s ease-in-out infinite;
+}
+
+@keyframes estourar {
+  0%,
+  80%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  86% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  92% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* gás do copo do painel: sobe do fundo até a espuma */
+@keyframes subir-copo {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-160px);
+    opacity: 0.4;
+  }
+}
+
+/* cano entre os tanques, com a cerveja passando */
+.cano {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 2px solid var(--cobre);
+  background: var(--inox-2);
+}
+
+.cano::after {
+  content: "";
+  position: absolute;
+  inset: 2px -24px 2px 0;
+  background: repeating-linear-gradient(90deg, var(--cerveja) 0 12px, transparent 12px 24px);
+  animation: correr 1.4s linear infinite;
+}
+
+@keyframes correr {
+  from {
+    transform: translateX(-24px);
+  }
+}
+
+/* ---------- linha de produção (desenhos em SVG) ---------- */
+
+.desenho {
+  width: 100%;
+  /* diminui em telas baixas para o painel caber sem rolar */
+  height: clamp(84px, 15vh, 190px);
+}
+
+/* no computador o desenho ocupa só a altura que sobra no bloco, então o painel nunca rola */
+@media (min-width: 1024px) {
+  .desenho {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 64px;
+    max-height: 190px;
+  }
+}
+
+/* em telas baixas a linha "Ideal entre..." some embaixo dos tanques para sobrar espaço ao desenho */
+@media (min-width: 1024px) and (max-height: 780px) {
+  .linha-compacta .faixa-ideal {
+    display: none;
+  }
+}
+
+/* a superfície do líquido anda um ciclo de onda e recomeça */
+.onda {
+  animation: onda linear infinite;
+}
+
+@keyframes onda {
+  from {
+    transform: translateX(-40px);
+  }
+}
+
+.sobe {
+  animation: sobe ease-in infinite;
+  opacity: 0;
+}
+
+@keyframes sobe {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(var(--altura));
+    opacity: 0;
+  }
+}
+
+.vapor-svg {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: blur(2px);
+  opacity: 0;
+  animation: vapor 2.7s ease-out infinite;
+}
+
+@keyframes vapor {
+  0% {
+    transform: translateY(0) scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-22px) scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* pá do misturador: vista de lado, girar parece encolher e virar */
+.pa-svg {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: girar 1.4s linear infinite;
+}
+
+@keyframes girar {
+  25% {
+    transform: scaleX(0.15);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  75% {
+    transform: scaleX(-0.15);
+  }
+}
+
+.chama-svg {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chama 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes chama {
+  to {
+    transform: scaleY(0.7) scaleX(0.9);
+    opacity: 0.8;
+  }
+}
+
+.ponteiro {
+  animation: ponteiro 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes ponteiro {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.krausen-svg {
+  animation: krausen 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes krausen {
+  to {
+    transform: translate(-4px, 1.2px);
+  }
+}
+
+.bolha-airlock {
+  animation: airlock 1.8s ease-in infinite;
+}
+
+@keyframes airlock {
+  0%,
+  40% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+
+.decanta {
+  animation: decanta linear infinite;
+  opacity: 0;
+}
+
+@keyframes decanta {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(var(--altura));
+    opacity: 0;
+  }
+}
+
+/* líquido de resfriamento correndo no cano */
+.glicol {
+  stroke-dasharray: 4 4;
+  animation: glicol 0.8s linear infinite;
+}
+
+@keyframes glicol {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+.cintilar {
+  animation: cintilar 2.4s ease-in-out infinite;
+}
+
+@keyframes cintilar {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+/* envase: ciclo de 3 s. a esteira anda um passo (0 a 35%) e para;
+   parada, a garrafa do meio enche (40 a 90%) e a da direita recebe a tampa */
+.passo {
+  animation: passo 3s infinite;
+}
+
+@keyframes passo {
+  0% {
+    transform: translateX(-65px);
+    animation-timing-function: ease-in-out;
+  }
+  35%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.encher-garrafa {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: encher 3s linear infinite;
+}
+
+@keyframes encher {
+  0%,
+  40% {
+    transform: scaleY(0);
+  }
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.jato-garrafa {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: jato 3s linear infinite;
+}
+
+@keyframes jato {
+  0%,
+  37% {
+    transform: scaleY(0);
+  }
+  41%,
+  88% {
+    transform: scaleY(1);
+  }
+  91%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+.tampar {
+  animation: tampar 3s ease-in-out infinite;
+}
+
+@keyframes tampar {
+  0%,
+  45% {
+    transform: translateY(0);
+  }
+  58%,
+  68% {
+    transform: translateY(17.5px);
+  }
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.tampa-nova {
+  animation: tampa-nova 3s step-end infinite;
+}
+
+@keyframes tampa-nova {
+  0% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* ---------- entradas e carregando ---------- */
+
+.surgir {
+  animation: surgir 0.5s ease-out both;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.carregando span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--cerveja);
+  animation: borbulhar 1s ease-in-out infinite;
+}
+
+.carregando span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.carregando span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes borbulhar {
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.5;
+  }
+}
+
+/* quem desativou animações no sistema vê tudo parado */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* contorno de foco na cor da marca, no lugar do azul do navegador */
+:focus-visible {
+  outline: 2px solid var(--cerveja-escura);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* lista com rolagem, mas sem a barra aparecendo */
+.sem-barra {
+  scrollbar-width: none;
+}
+
+.sem-barra::-webkit-scrollbar {
+  display: none;
 }

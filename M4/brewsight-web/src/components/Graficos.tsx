@@ -3,7 +3,6 @@
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Cell,
   LabelList,
   ResponsiveContainer,
@@ -12,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import type { Indicadores } from "@/lib/api";
-import { COR_STATUS, ETAPAS, ICONE_STATUS, STATUS, nome, numero } from "@/lib/formato";
+import { COR_STATUS, ICONE_STATUS, STATUS, nome, numero } from "@/lib/formato";
 
 const EIXO = { fill: "var(--texto-2)", fontSize: 12 };
 
@@ -28,7 +27,7 @@ const DICA = {
   cursor: { fill: "var(--borda)", opacity: 0.4 },
 };
 
-export function GraficoStatus({ dados }: { dados: Indicadores }) {
+export function GraficoStatus({ dados, altura = 200 }: { dados: Indicadores; altura?: number | `${number}%` }) {
   const linhas = STATUS.map((status) => {
     const quantidade = dados.leiturasPorStatus[status] ?? 0;
     const percentual = dados.totalLeituras ? (quantidade * 100) / dados.totalLeituras : 0;
@@ -41,13 +40,15 @@ export function GraficoStatus({ dados }: { dados: Indicadores }) {
   });
 
   return (
-    <ResponsiveContainer width="100%" height={200}>
+    <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={linhas} layout="vertical" margin={{ top: 4, right: 96, bottom: 4, left: 8 }}>
         <XAxis type="number" hide />
         <YAxis
           type="category"
           dataKey="rotulo"
           width={104}
+          // mostra os três rótulos mesmo quando o gráfico fica baixo
+          interval={0}
           tick={EIXO}
           tickLine={false}
           axisLine={{ stroke: "var(--borda)" }}
@@ -65,45 +66,6 @@ export function GraficoStatus({ dados }: { dados: Indicadores }) {
             <Cell key={linha.status} fill={COR_STATUS[linha.status]} />
           ))}
           <LabelList dataKey="texto" position="right" fill="var(--texto)" fontSize={12} />
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
-export function GraficoTemperatura({ dados }: { dados: Indicadores }) {
-  const linhas = ETAPAS.filter((etapa) => etapa in dados.temperaturaMediaPorEtapa).map((etapa) => ({
-    etapa: nome(etapa),
-    temperatura: dados.temperaturaMediaPorEtapa[etapa],
-  }));
-
-  return (
-    <ResponsiveContainer width="100%" height={200}>
-      <BarChart data={linhas} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
-        <CartesianGrid vertical={false} stroke="var(--borda)" />
-        <XAxis
-          dataKey="etapa"
-          interval={0}
-          tick={EIXO}
-          tickLine={false}
-          axisLine={{ stroke: "var(--borda)" }}
-        />
-        <YAxis tick={EIXO} tickLine={false} axisLine={false} width={32} unit="°" />
-        <Tooltip {...DICA} formatter={(valor) => [`${numero(Number(valor), 2)} °C`, "Média"]} />
-        <Bar
-          dataKey="temperatura"
-          fill="var(--serie-1)"
-          barSize={24}
-          radius={[4, 4, 0, 0]}
-          isAnimationActive={false}
-        >
-          <LabelList
-            dataKey="temperatura"
-            position="top"
-            fill="var(--texto)"
-            fontSize={12}
-            formatter={(valor) => numero(Number(valor), 1)}
-          />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

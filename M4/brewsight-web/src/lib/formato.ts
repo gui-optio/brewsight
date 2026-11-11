@@ -49,3 +49,54 @@ export function dataHora(valor: string) {
   const [ano, mes, dia] = data.split("-");
   return `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`;
 }
+
+// limites usados na tela: são as mesmas regras do AlarmeService da API
+export const FAIXA_TEMPERATURA: Record<string, [number, number]> = {
+  Brassagem: [60, 72],
+  Fermentacao: [8, 15],
+  Maturacao: [0, 6],
+  Envase: [0, 8],
+};
+export const OXIGENIO_MAXIMO = 1.25;
+export const CONFORMIDADE_MINIMA = 90;
+
+export const NOMES_MESES = [
+  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+];
+
+// o dataset tem leituras de fevereiro a maio de 2026; o calendário vai de fevereiro até o mês atual
+export const temLeituras = (ano: number, mes: number) => ano === 2026 && mes >= 1 && mes <= 4;
+
+export type Mes = { ano: number; mes: number };
+
+export function mesesAteHoje(): Mes[] {
+  const hoje = new Date();
+  const lista: Mes[] = [];
+  let ano = 2026;
+  let mes = 1; // começa em fevereiro (o mês 0 é janeiro)
+  while (ano * 12 + mes <= hoje.getFullYear() * 12 + hoje.getMonth()) {
+    lista.push({ ano, mes });
+    mes++;
+    if (mes === 12) {
+      mes = 0;
+      ano++;
+    }
+  }
+  return lista;
+}
+
+// primeiro e último dia do mês, no formato que a API recebe (aaaa-mm-dd)
+export function intervaloDoMes({ ano, mes }: Mes) {
+  const mm = String(mes + 1).padStart(2, "0");
+  const ultimoDia = new Date(ano, mes + 1, 0).getDate();
+  return { inicio: `${ano}-${mm}-01`, fim: `${ano}-${mm}-${ultimoDia}` };
+}
+
+// as iniciais do nome, para o selo do usuário: "Gabriel Gestor" -> "GG"
+export const iniciais = (nome: string) =>
+  nome
+    .split(" ")
+    .map((parte) => parte[0])
+    .slice(0, 2)
+    .join("");

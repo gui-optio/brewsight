@@ -2,59 +2,74 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { encerrarSessao, podeVerUsuarios, useSessao } from "@/lib/sessao";
+import { Logo } from "@/components/Logo";
+import { iniciais } from "@/lib/formato";
+import { encerrarSessao, useSessao } from "@/lib/sessao";
 
+// placa escura cor de malte, como a fachada de uma cervejaria
 export function Cabecalho() {
   const sessao = useSessao();
   // no site exportado o caminho vem com barra no final: /leituras/
   const caminho = usePathname().replace(/(.)\/$/, "$1");
 
+  // a tela de login tem o próprio visual, sem cabeçalho
+  if (!sessao || caminho === "/login") return null;
+
   const links = [
-    { href: "/", texto: "Dashboard" },
+    { href: "/", texto: "Painel" },
     { href: "/leituras", texto: "Leituras" },
-    ...(sessao && podeVerUsuarios(sessao.perfil) ? [{ href: "/usuarios", texto: "Usuários" }] : []),
   ];
 
   return (
-    <header className="border-b border-borda bg-superficie">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Brew<span className="text-destaque">Sight</span>
+    <header className="sticky top-0 z-10 bg-placa text-[#f7ecda]">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-1 px-4 pt-3 sm:px-6 lg:px-8 lg:pb-3">
+        <Link href="/" className="flex items-center gap-2" aria-label="BrewSight, ir para o painel">
+          <Logo fundoEscuro />
         </Link>
-        {sessao && (
-          <>
-            <nav className="order-last flex w-full gap-1 text-sm sm:order-none sm:w-auto sm:flex-1">
-              {links.map((link) => {
-                const ativo = link.href === "/" ? caminho === "/" : caminho.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={ativo ? "page" : undefined}
-                    className={`rounded-md px-3 py-1.5 ${
-                      ativo ? "bg-fundo font-medium text-texto" : "text-texto-2 hover:text-texto"
-                    }`}
-                  >
-                    {link.texto}
-                  </Link>
-                );
-              })}
-            </nav>
-            <div className="flex items-center gap-3 text-sm">
-              <span className="text-texto-2">
-                {sessao.nome} · {sessao.perfil}
-              </span>
-              <button
-                type="button"
-                onClick={encerrarSessao}
-                className="rounded-md border border-borda px-3 py-1.5 hover:bg-fundo"
+
+        <nav className="order-last -mx-2 flex w-full gap-1 overflow-x-auto text-sm sm:order-none sm:mx-0 sm:w-auto sm:flex-1">
+          {links.map((link) => {
+            const ativo = link.href === "/" ? caminho === "/" : caminho.startsWith(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={ativo ? "page" : undefined}
+                className={`relative whitespace-nowrap px-3 py-2.5 transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-cerveja after:transition-transform ${
+                  ativo
+                    ? "font-semibold text-[#f7ecda] after:scale-x-100"
+                    : "text-[#f7ecda]/65 after:scale-x-0 hover:text-[#f7ecda] hover:after:scale-x-100"
+                }`}
               >
-                Sair
-              </button>
+                {link.texto}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <div className="hidden items-center gap-2 text-right md:flex">
+            <div className="leading-tight">
+              <p className="text-sm">{sessao.nome}</p>
+              <p className="text-xs text-cerveja">{sessao.perfil}</p>
             </div>
-          </>
-        )}
+          </div>
+          <span
+            aria-hidden
+            className="flex size-9 items-center justify-center rounded-full bg-cerveja text-xs font-bold text-malte"
+          >
+            {iniciais(sessao.nome)}
+          </span>
+          <button
+            type="button"
+            onClick={encerrarSessao}
+            className="h-9 rounded-md border border-white/20 px-3 text-sm transition hover:bg-white/10 active:scale-95"
+          >
+            Sair
+          </button>
+        </div>
       </div>
+      <div className="faixa-cerveja" aria-hidden />
     </header>
   );
 }

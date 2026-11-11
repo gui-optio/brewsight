@@ -47,4 +47,3 @@ export function cabecalhoDeAcesso(): Record<string, string> {
 
 // esconder aqui é só conveniência: quem bloqueia de verdade é a API
 export const podeExportar = (perfil: string) => perfil === "Gestor" || perfil === "Administrador";
-export const podeVerUsuarios = (perfil: string) => perfil === "Administrador";

@@ -267,7 +267,7 @@ aws s3 sync out s3://brewsight-codebrew-2026 --delete</code></pre>
           <tr><td>Gestor exporta CSV / vê usuários</td><td>200 / 403</td><td>OK</td></tr>
           <tr><td>Administrador exporta CSV / vê usuários</td><td>200 / 200</td><td>OK</td></tr>
           <tr><td>Indicadores no banco da AWS</td><td>5.000 leituras, 84,52% aprovadas, 293 com alarme, iguais ao notebook</td><td>OK</td></tr>
-          <tr><td>Dashboard, leituras, detalhe e exportação no site</td><td>Telas carregam com os dados do RDS</td><td>OK</td></tr>
+          <tr><td>Painel, leituras, detalhe e exportação no site</td><td>Telas carregam com os dados do RDS</td><td>OK</td></tr>
           <tr><td>Chamada de outro site (CORS)</td><td>Recusada (403)</td><td>OK</td></tr>
           <tr><td>Conexão direta na porta 3306 do banco pela internet</td><td>Sem resposta</td><td>OK</td></tr>
           <tr><td>Reiniciar o laboratório</td><td>EC2 e API voltam sozinhas</td><td>OK (09/11/2026)</td></tr>
@@ -306,13 +306,13 @@ aws s3 sync out s3://brewsight-codebrew-2026 --delete</code></pre>
 
   <section>
     <h2>8. Evidências</h2>
-    <p>Prints tirados em 09/11/2026. O ID da conta AWS e o e-mail do usuário do laboratório foram ocultados.</p>
+    <p>Prints tirados em 09/11/2026; os do site (Figuras 6 a 8) foram refeitos em 12/11/2026, depois da atualização da interface. O ID da conta AWS e o e-mail do usuário do laboratório foram ocultados.</p>
     <figure><img src="prints/01-ec2-instancia.png" alt="Figura 2 &ndash; EC2 brewsight-api ligada, com as verificações de saúde aprovadas e o IP fixo."><figcaption>Figura 2 &ndash; EC2 brewsight-api ligada, com as verificações de saúde aprovadas e o IP fixo.</figcaption></figure>
     <figure><img src="prints/02-rds-conectividade.png" alt="Figura 3 &ndash; Regras do banco database-pi: entrada só a partir do Security Group da EC2."><figcaption>Figura 3 &ndash; Regras do banco database-pi: entrada só a partir do Security Group da EC2.</figcaption></figure>
     <figure><img src="prints/03-firewall-rds.png" alt="Figura 4 &ndash; Security Group brewsight-rds-sg com a porta 3306 liberada só para brewsight-api-sg."><figcaption>Figura 4 &ndash; Security Group brewsight-rds-sg com a porta 3306 liberada só para brewsight-api-sg.</figcaption></figure>
     <figure><img src="prints/04-s3-site-estatico.png" alt="Figura 5 &ndash; Bucket com hospedagem de site estático ligada e o endereço do site."><figcaption>Figura 5 &ndash; Bucket com hospedagem de site estático ligada e o endereço do site.</figcaption></figure>
     <figure><img src="prints/05-site-login.png" alt="Figura 6 &ndash; Tela de login no site publicado no S3."><figcaption>Figura 6 &ndash; Tela de login no site publicado no S3.</figcaption></figure>
-    <figure><img src="prints/06-site-dashboard.png" alt="Figura 7 &ndash; Dashboard com os dados do RDS, acessado como Administrador."><figcaption>Figura 7 &ndash; Dashboard com os dados do RDS, acessado como Administrador.</figcaption></figure>
+    <figure><img src="prints/06-site-dashboard.png" alt="Figura 7 &ndash; Painel com os dados do RDS, acessado como Administrador."><figcaption>Figura 7 &ndash; Painel com os dados do RDS, acessado como Administrador.</figcaption></figure>
     <figure><img src="prints/07-site-leituras.png" alt="Figura 8 &ndash; Tela de leituras com destaque de desvio e exportação."><figcaption>Figura 8 &ndash; Tela de leituras com destaque de desvio e exportação.</figcaption></figure>
     <figure><img src="prints/08-api-swagger.png" alt="Figura 9 &ndash; Documentação da API (Swagger) rodando na EC2."><figcaption>Figura 9 &ndash; Documentação da API (Swagger) rodando na EC2.</figcaption></figure>
   </section>

@@ -7,10 +7,10 @@ import { ETAPAS, NOMES_MESES, intervaloDoMes, mesesAteHoje, nome, temLeituras } 
 
 type Props = { valor: Filtro; aoMudar: (filtro: Filtro) => void };
 
-const CAIXA = "flex gap-1 rounded-xl border border-borda bg-superficie p-1";
+export const CAIXA = "flex gap-1 rounded-xl border border-borda bg-superficie p-1";
 
 // botão de um grupo: o escolhido fica com a cor da cerveja
-function Opcao({ ativo, aoClicar, children }: { ativo: boolean; aoClicar: () => void; children: React.ReactNode }) {
+export function Opcao({ ativo, aoClicar, children }: { ativo: boolean; aoClicar: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
@@ -86,7 +86,8 @@ export function Periodo({ valor, aoMudar }: Props) {
   }
 
   return (
-    <div ref={caixa} className="relative">
+    // em celular estreito o seletor encolhe para caber no cartão
+    <div ref={caixa} className="relative max-w-full">
       <div className={CAIXA}>
         {/* em "todo o período", a seta para trás leva ao mês atual */}
         <Seta rotulo="Mês anterior" desativada={atual === 0} aoClicar={() => escolher(atual === -1 ? ultimo : atual - 1)}>
@@ -97,15 +98,15 @@ export function Periodo({ valor, aoMudar }: Props) {
           aria-expanded={aberto}
           aria-haspopup="dialog"
           onClick={abrir}
-          className={`flex h-9 w-48 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition ${
+          className={`flex h-9 w-48 min-w-0 shrink items-center gap-2 rounded-lg px-2 min-[360px]:px-3 text-sm font-semibold transition ${
             aberto ? "bg-[var(--linha-hover)]" : "hover:bg-[var(--linha-hover)]"
           }`}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-destaque" aria-hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-destaque max-[359px]:hidden" aria-hidden>
             <rect x="3" y="5" width="18" height="16" rx="2" />
             <path d="M3 10h18M8 3v4M16 3v4" />
           </svg>
-          <span className="flex-1 text-left">
+          <span className="flex-1 truncate text-left">
             {atual === -1 ? "Todo o período" : `${NOMES_MESES[meses[atual].mes]} ${meses[atual].ano}`}
           </span>
           <span className={`text-xs text-texto-2 transition-transform ${aberto ? "rotate-180" : ""}`} aria-hidden>
@@ -197,7 +198,7 @@ export function Filtros({ valor, aoMudar }: Props) {
           ))}
         </div>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-0 max-w-full flex-col gap-1">
         <span className="text-xs text-texto-2">Período</span>
         <Periodo valor={valor} aoMudar={aoMudar} />
       </div>

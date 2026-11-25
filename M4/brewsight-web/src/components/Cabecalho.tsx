@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { iniciais } from "@/lib/formato";
-import { encerrarSessao, useSessao } from "@/lib/sessao";
+import { encerrarSessao, podeVerUsuarios, useSessao } from "@/lib/sessao";
 
 // placa escura cor de malte, como a fachada de uma cervejaria
 export function Cabecalho() {
@@ -18,6 +18,8 @@ export function Cabecalho() {
   const links = [
     { href: "/", texto: "Painel" },
     { href: "/leituras", texto: "Leituras" },
+    // só o Administrador vê o link; a API também recusa os outros perfis
+    ...(podeVerUsuarios(sessao.perfil) ? [{ href: "/usuarios", texto: "Usuários" }] : []),
   ];
 
   return (

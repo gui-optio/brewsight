@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-export type Sessao = { token: string; nome: string; perfil: string; expiraEm: string };
+// o e-mail vem do formulário de login; o resto vem da resposta da API
+export type Sessao = { token: string; nome: string; email: string; perfil: string; expiraEm: string };
 
 const CHAVE = "brewsight.sessao";
 const EVENTO = "brewsight-sessao";
@@ -47,3 +48,4 @@ export function cabecalhoDeAcesso(): Record<string, string> {
 
 // esconder aqui é só conveniência: quem bloqueia de verdade é a API
 export const podeExportar = (perfil: string) => perfil === "Gestor" || perfil === "Administrador";
+export const podeVerUsuarios = (perfil: string) => perfil === "Administrador";

@@ -93,10 +93,14 @@ export function intervaloDoMes({ ano, mes }: Mes) {
   return { inicio: `${ano}-${mm}-01`, fim: `${ano}-${mm}-${ultimoDia}` };
 }
 
-// as iniciais do nome, para o selo do usuário: "Gabriel Gestor" -> "GG"
-export const iniciais = (nome: string) =>
-  nome
-    .split(" ")
-    .map((parte) => parte[0])
-    .slice(0, 2)
-    .join("");
+// as iniciais do selo do usuário: primeiro nome + último sobrenome, em maiúsculas.
+// "Gabriel Gestor" -> "GG"; "maria da silva souza" -> "MS"; só "Teste" -> "T".
+// "da", "de", "dos" e afins não contam como sobrenome
+const LIGACOES = ["da", "das", "de", "do", "dos", "e"];
+export function iniciais(nome: string) {
+  const partes = nome.trim().split(/\s+/).filter((p) => !LIGACOES.includes(p.toLowerCase()));
+  if (partes.length === 0 || partes[0] === "") return "?";
+  const primeira = partes[0][0];
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : "";
+  return (primeira + ultima).toUpperCase();
+}

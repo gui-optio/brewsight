@@ -55,6 +55,8 @@ type Resultado<T> = { url: string; dados?: T; erro?: string; status?: number };
 // a nova resposta não chega, para os gráficos não piscarem ao trocar o filtro.
 export function useApi<T>(url: string) {
   const [resultado, setResultado] = useState<Resultado<T> | null>(null);
+  // muda quando a tela pede para buscar de novo (depois de salvar um cadastro, por exemplo)
+  const [vez, setVez] = useState(0);
 
   useEffect(() => {
     const controle = new AbortController();
@@ -75,12 +77,29 @@ export function useApi<T>(url: string) {
       });
 
     return () => controle.abort();
-  }, [url]);
+  }, [url, vez]);
 
   return {
     dados: resultado?.dados,
     erro: resultado?.url === url ? resultado.erro : undefined,
     status: resultado?.url === url ? resultado.status : undefined,
     carregando: resultado?.url !== url,
+    recarregar: () => setVez((v) => v + 1),
   };
+}
+
+// envia dados para a API (cadastro e edição). Se a API recusar, o erro traz a mensagem dela
+export async function enviar<T>(caminho: string, metodo: "POST" | "PUT" | "DELETE", corpo?: unknown): Promise<T> {
+  const resposta = await fetch(montarUrl(caminho, {}), {
+    method: metodo,
+    headers: { ...cabecalhoDeAcesso(), "Content-Type": "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  if (resposta.status === 401) encerrarSessao();
+  if (!resposta.ok) {
+    const dados = (await resposta.json().catch(() => ({}))) as { erro?: string };
+    throw new Error(dados.erro ?? `A API respondeu ${resposta.status}`);
+  }
+  // a exclusão responde 204, sem corpo
+  return (resposta.status === 204 ? undefined : await resposta.json()) as T;
 }

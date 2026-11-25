@@ -99,7 +99,7 @@ export function Login() {
       } else if (!resposta.ok) {
         setErro("Não foi possível entrar agora. Tente de novo em instantes.");
       } else {
-        iniciarSessao((await resposta.json()) as Sessao);
+        iniciarSessao({ ...((await resposta.json()) as Sessao), email: email.trim().toLowerCase() });
       }
     } catch {
       setErro("Não foi possível falar com o servidor. Confira se a API está no ar.");
@@ -129,7 +129,7 @@ export function Login() {
                 type="email"
                 required
                 autoComplete="username"
-                placeholder="voce@brewsight.local"
+                placeholder="voce@brewsight.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className={CAMPO}

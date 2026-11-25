@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { Aviso } from "@/components/Aviso";
 import { Filtros } from "@/components/Filtros";
+import { Icone } from "@/components/Icone";
 import { IconeEtapa } from "@/components/IconeEtapa";
 import { Status } from "@/components/Status";
 import { Titulo } from "@/components/Titulo";
+import { BOTAO_PRINCIPAL } from "@/lib/botoes";
 import {
   FILTRO_VAZIO,
   montarUrl,
@@ -26,6 +28,8 @@ const TH = "whitespace-nowrap px-2 xl:px-3 py-2.5 text-left font-medium";
 const TH_NUM = "whitespace-nowrap px-2 xl:px-3 py-2.5 text-right font-medium";
 const TD = "whitespace-nowrap px-2 xl:px-3 py-2";
 const TD_NUM = "whitespace-nowrap px-2 xl:px-3 py-2 text-right tabular-nums";
+// no celular e no tablet a tabela desliza de lado; a coluna do ID fica presa à esquerda
+const PRESA = "max-lg:sticky max-lg:left-0 max-lg:shadow-[inset_-1px_0_0_var(--borda)]";
 
 const CONTROLE =
   "h-9 rounded-md border border-borda bg-superficie px-3 text-sm text-texto transition hover:border-cerveja focus-visible:outline-2 focus-visible:outline-destaque disabled:opacity-40";
@@ -43,7 +47,7 @@ function Medida({ leitura, campo, casas }: { leitura: Leitura; campo: CampoComLi
 function Linha({ l }: { l: Leitura }) {
   return (
     <tr key={l.id} className="border-b border-borda transition-colors last:border-0 hover:bg-[var(--linha-hover)]">
-      <td className={TD_NUM}>
+      <td className={`${TD_NUM} ${PRESA} bg-superficie`}>
         <Link
           href={`/leituras/detalhe?id=${l.id}`}
           aria-label={`Ver detalhes da leitura ${l.id}`}
@@ -174,9 +178,10 @@ export function Leituras() {
             type="button"
             onClick={exportar}
             disabled={exportando || total === 0}
-            className="h-10 rounded-lg bg-cerveja px-4 text-sm font-semibold text-malte shadow-[0_3px_0_var(--cerveja-escura)] transition hover:brightness-105 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+            className={BOTAO_PRINCIPAL}
           >
-            {exportando ? "Exportando…" : "↓ Exportar CSV"}
+            <Icone nome="baixar" />
+            {exportando ? "Exportando…" : "Exportar CSV"}
           </button>
         )}
       </div>
@@ -220,12 +225,12 @@ export function Leituras() {
           <div
             ref={lista}
             aria-busy={carregando}
-            className={`sem-barra overflow-auto transition-opacity lg:min-h-0 lg:flex-1 ${carregando ? "opacity-60" : ""}`}
+            className={`overflow-auto transition-opacity [scrollbar-width:thin] lg:[scrollbar-width:none] lg:min-h-0 lg:flex-1 ${carregando ? "opacity-60" : ""}`}
           >
             <table className="w-full text-sm">
               <thead className="sticky top-0 z-[1] bg-fundo text-texto-2 shadow-[inset_0_-1px_0_var(--borda)]">
                 <tr>
-                  <th className={TH_NUM}>ID</th>
+                  <th className={`${TH_NUM} ${PRESA} bg-fundo`}>ID</th>
                   <th className={TH}>Data e hora</th>
                   <th className={TH}>Etapa</th>
                   <th className={TH}>Turno</th>
@@ -257,6 +262,7 @@ export function Leituras() {
 
           <div className="border-t border-borda px-4 py-2.5 text-sm text-texto-2 tabular-nums">
             {numero(Math.min(carregadas * TAMANHO, total))} de {numero(total)} leituras na lista · role para ver mais
+            <span className="lg:hidden"> · arraste a tabela para o lado para ver todas as colunas</span>
           </div>
         </div>
       )}

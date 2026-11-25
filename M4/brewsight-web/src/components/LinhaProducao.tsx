@@ -377,8 +377,9 @@ function Tanque({ etapa, temperatura, selecionado, aoClicar }: {
         selecionado ? "bg-[var(--linha-hover)] ring-2 ring-cerveja" : ""
       }`}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+      {/* no celular o nome fica em cima e a temperatura embaixo, para o nome caber inteiro */}
+      <span className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+        <span className="flex min-w-0 max-w-full items-center gap-2 text-sm font-medium">
           {/* o ícone some quando o espaço é curto; o desenho já mostra a etapa */}
           <span className="text-destaque max-2xl:lg:hidden">
             <IconeEtapa etapa={etapa} />

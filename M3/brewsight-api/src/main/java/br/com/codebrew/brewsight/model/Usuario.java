@@ -29,4 +29,10 @@ public class Usuario {
     public String getEmail() { return email; }
     public String getSenhaHash() { return senhaHash; }
     public Boolean getAtivo() { return ativo; }
+
+    public void setPerfil(Perfil perfil) { this.perfil = perfil; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setEmail(String email) { this.email = email; }
+    public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
+    public void setAtivo(Boolean ativo) { this.ativo = ativo; }
 }

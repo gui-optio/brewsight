@@ -23,8 +23,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -89,6 +92,21 @@ class RegrasDeAcessoTest {
     void administradorAcessaTudo() throws Exception {
         assertEquals(200, statusDe("/api/leituras/exportar", token("ADMINISTRADOR")));
         assertEquals(200, statusDe("/api/usuarios", token("ADMINISTRADOR")));
+    }
+
+    @Test
+    void soAdministradorCadastraEditaEExcluiUsuarios() throws Exception {
+        String corpo = "{\"nome\":\"Novo\",\"email\":\"novo@brewsight.com\",\"perfil\":\"Gestor\",\"senha\":\"Cerveja2026\"}";
+        for (String perfil : new String[]{"OPERACIONAL", "GESTOR"}) {
+            mvc.perform(post("/api/usuarios").header("Authorization", token(perfil)).contentType("application/json").content(corpo))
+                    .andExpect(status().isForbidden());
+            mvc.perform(put("/api/usuarios/1").header("Authorization", token(perfil)).contentType("application/json").content(corpo))
+                    .andExpect(status().isForbidden());
+            mvc.perform(delete("/api/usuarios/1").header("Authorization", token(perfil)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(post("/api/usuarios").header("Authorization", token("ADMINISTRADOR")).contentType("application/json").content(corpo))
+                .andExpect(status().isCreated());
     }
 
     @Test
